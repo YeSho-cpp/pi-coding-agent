@@ -31,10 +31,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/hero-workspace-dark.png">
-    <img src="assets/screenshots/hero-workspace-light.png" alt="Pi Coding Agent UI workspace in VS Code" width="100%">
-  </picture>
+  <img src="assets/screenshots/hero-workspace-dark.png" alt="Pi Coding Agent UI workspace in VS Code" width="100%">
 </p>
 
 ---
@@ -62,10 +59,7 @@ Inspired by OpenChamber's VS Code layout, live sessions and up to **80** recent 
 - **Adaptive width**: panels **≥ 640 px** dock the sidebar open with a draggable 4 px resize handle (`180–360 px`) and remember your width and collapsed groups; narrower panels keep it tucked away and slide the same tree out as a drawer from the top-left toggle button.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/sidebar-drawer-dark.png">
-    <img src="assets/screenshots/sidebar-drawer-light.png" alt="Responsive slide-over sidebar drawer on narrow panels" width="460">
-  </picture>
+  <img src="assets/screenshots/sidebar-drawer-dark.png" alt="Responsive slide-over sidebar drawer on narrow panels" width="460">
 </p>
 
 ---
@@ -75,10 +69,7 @@ Inspired by OpenChamber's VS Code layout, live sessions and up to **80** recent 
 Pin specialized assistants (for example a **Code Reviewer** or **Incident Triage** helper) right at the top of the left sidebar. Unlike disposable sessions, each Bot keeps a permanent identity, instructions, optional working directory/model/thinking level, and a continuous conversation backed by a Markdown memory file under `~/.pi/agent/bots/<id>/`.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/bot-lifecycle-dark.svg">
-    <img src="assets/diagrams/bot-lifecycle-light.svg" alt="Persistent Bot lifecycle and memory loop" width="100%">
-  </picture>
+  <img src="assets/diagrams/bot-lifecycle-dark.svg" alt="Persistent Bot lifecycle and memory loop" width="100%">
 </p>
 
 - **Autonomous & editable memory**: Bot sessions automatically load the bundled `bot-memory` Pi extension (`bot_memory_read`, `bot_memory_remember`, `bot_memory_forget`) and inject current memories into `--append-system-prompt`. You can also add, edit, or delete entries in the Bot modal — or open `memory.md` directly in VS Code.
@@ -86,20 +77,14 @@ Pin specialized assistants (for example a **Code Reviewer** or **Incident Triage
 - **Quick templates**: one-click presets for General Assistant, Code Review, and Debugging when creating a Bot.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/bots-memory-dark.png">
-    <img src="assets/screenshots/bots-memory-light.png" alt="Bot details modal with long-term memory editor and New Part" width="100%">
-  </picture>
+  <img src="assets/screenshots/bots-memory-dark.png" alt="Bot details modal with long-term memory editor and New Part" width="100%">
 </p>
 
 <details>
 <summary>See the Create Bot modal with quick templates</summary>
 <br>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/bots-create-dark.png">
-    <img src="assets/screenshots/bots-create-light.png" alt="Create persistent Bot dialog" width="92%">
-  </picture>
+  <img src="assets/screenshots/bots-create-dark.png" alt="Create persistent Bot dialog" width="92%">
 </p>
 </details>
 
@@ -139,10 +124,7 @@ Pin specialized assistants (for example a **Code Reviewer** or **Incident Triage
 ## Architecture
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture-dark.svg">
-    <img src="assets/diagrams/architecture-light.svg" alt="Pi Coding Agent UI architecture diagram" width="100%">
-  </picture>
+  <img src="assets/diagrams/architecture-dark.svg" alt="Pi Coding Agent UI architecture diagram" width="100%">
 </p>
 
 The extension uses a three-layer design:

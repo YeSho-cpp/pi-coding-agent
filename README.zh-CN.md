@@ -31,10 +31,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/hero-workspace-dark.png">
-    <img src="assets/screenshots/hero-workspace-light.png" alt="Pi Coding Agent UI 在 VS Code 中的主界面" width="100%">
-  </picture>
+  <img src="assets/screenshots/hero-workspace-dark.png" alt="Pi Coding Agent UI 在 VS Code 中的主界面" width="100%">
 </p>
 
 ---
@@ -62,10 +59,7 @@
 - **宽屏常驻 / 窄屏抽屉**：面板宽度 **≥ 640 px** 时左栏默认常驻，右缘 4 px 可拖拽调宽（`180–360 px`）并持久化宽度与折叠状态；**< 640 px** 时默认收起，点左上角同一颗折叠按钮滑出抽屉遮罩，选完会话自动收起。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/sidebar-drawer-dark.png">
-    <img src="assets/screenshots/sidebar-drawer-light.png" alt="窄侧栏模式下的滑出式会话抽屉" width="460">
-  </picture>
+  <img src="assets/screenshots/sidebar-drawer-dark.png" alt="窄侧栏模式下的滑出式会话抽屉" width="460">
 </p>
 
 ---
@@ -75,10 +69,7 @@
 在左侧栏顶部固定你的专职助手（例如「代码评审」「排障专家」「内核性能助手」）。与用完即关的普通会话不同，每个 Bot 拥有持久身份、系统指令、可选绑定目录/默认模型/思考档位，以及存放在 `~/.pi/agent/bots/<id>/` 下的独立 `profile.json` 与 `memory.md`（跨工作区可用）。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/bot-lifecycle-dark.svg">
-    <img src="assets/diagrams/bot-lifecycle-light.svg" alt="专属 Bot 生命周期与跨段长期记忆闭环" width="100%">
-  </picture>
+  <img src="assets/diagrams/bot-lifecycle-dark.svg" alt="专属 Bot 生命周期与跨段长期记忆闭环" width="100%">
 </p>
 
 - **模型自主记 + 人工随时改**：Bot 会话自动加载内置的 `bot-memory` Pi 扩展（提供 `bot_memory_read`、`bot_memory_remember`、`bot_memory_forget` 三个工具），每次启动自动把最新记忆注入 `--append-system-prompt`。你也可以在详情弹窗里手动增删改，或一键在 VS Code 编辑器中打开 `memory.md`。
@@ -86,20 +77,14 @@
 - **快捷模板**：新建 Bot 时内置「通用助手 / 代码评审 / 排障专家」一键填充模板。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/bots-memory-dark.png">
-    <img src="assets/screenshots/bots-memory-light.png" alt="Bot 详情弹窗：长期记忆管理、开启新段与往期片段" width="100%">
-  </picture>
+  <img src="assets/screenshots/bots-memory-dark.png" alt="Bot 详情弹窗：长期记忆管理、开启新段与往期片段" width="100%">
 </p>
 
 <details>
 <summary>查看「新建专属 Bot」弹窗（含快捷模板与色板）</summary>
 <br>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/bots-create-dark.png">
-    <img src="assets/screenshots/bots-create-light.png" alt="新建专属 Bot 弹窗" width="92%">
-  </picture>
+  <img src="assets/screenshots/bots-create-dark.png" alt="新建专属 Bot 弹窗" width="92%">
 </p>
 </details>
 
@@ -139,10 +124,7 @@
 ## 架构说明
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture-dark.svg">
-    <img src="assets/diagrams/architecture-light.svg" alt="Pi Coding Agent UI 整体架构图" width="100%">
-  </picture>
+  <img src="assets/diagrams/architecture-dark.svg" alt="Pi Coding Agent UI 整体架构图" width="100%">
 </p>
 
 整体分三层解耦：
