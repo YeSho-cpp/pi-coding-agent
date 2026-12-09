@@ -1,3 +1,4 @@
+import type { BotDetailsView } from "../model/botModel.js";
 import type { ChatTypographyView } from "../model/chatTypography.js";
 import type { ComposerDraftView } from "../model/composerDraftModel.js";
 import type { ContextAttachItemView } from "../model/contextAttachModel.js";
@@ -104,6 +105,7 @@ export type HostToWebviewPayload =
       warning?: string;
     }
   | { type: "highlightCodeResult"; requestId: string; html: string | null }
-  | { type: "fileIconResult"; requestId: string; dataUri: string | null };
+  | { type: "fileIconResult"; requestId: string; dataUri: string | null }
+  | { type: "botDetails"; details: BotDetailsView };
 
 export type HostToWebviewMessage = HostToWebviewPayload & { bridgeVersion: string };

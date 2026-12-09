@@ -1,5 +1,6 @@
 import { writable } from "svelte/store";
 
+import type { BotDetailsView } from "$shared/model/botModel";
 import type { WebviewPresentationView } from "$shared/model/webviewPresentationModel";
 import type { McpServerView } from "$shared/model/mcpModel";
 
@@ -40,6 +41,8 @@ export interface McpServersView {
 }
 /** Last MCP read for the displayed session; null until the panel asks for one. */
 export const mcpServers = writable<McpServersView | null>(null);
+/** Latest Bot details (profile + memory list) pushed by the host for the Bot modal. */
+export const botDetailsStore = writable<BotDetailsView | null>(null);
 
 export interface ToastItem {
   id: number;

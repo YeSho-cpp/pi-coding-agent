@@ -235,6 +235,53 @@ const payloadSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("configureExecutable") }),
   z.object({ type: z.literal("exportDiagnostics") }),
   z.object({ type: z.literal("retryStart"), sessionId: z.string().min(1).max(128).optional() }),
+  z.object({ type: z.literal("openBot"), botId: z.string().min(1).max(64) }),
+  z.object({
+    type: z.literal("createBot"),
+    name: z.string().min(1).max(120),
+    role: z.string().max(240),
+    instructions: z.string().max(32_000),
+    color: z.string().min(1).max(32),
+    cwd: z.string().max(4096).optional(),
+    model: z.string().max(256).optional(),
+    thinkingLevel: z.enum(["off", "minimal", "low", "medium", "high", "xhigh", "max"]).optional(),
+  }),
+  z.object({
+    type: z.literal("updateBot"),
+    botId: z.string().min(1).max(64),
+    name: z.string().min(1).max(120).optional(),
+    role: z.string().max(240).optional(),
+    instructions: z.string().max(32_000).optional(),
+    color: z.string().min(1).max(32).optional(),
+    cwd: z.string().max(4096).optional(),
+    model: z.string().max(256).optional(),
+    thinkingLevel: z.enum(["off", "minimal", "low", "medium", "high", "xhigh", "max", ""]).optional(),
+  }),
+  z.object({ type: z.literal("deleteBot"), botId: z.string().min(1).max(64) }),
+  z.object({ type: z.literal("startNewBotPart"), botId: z.string().min(1).max(64) }),
+  z.object({
+    type: z.literal("openBotPastPart"),
+    botId: z.string().min(1).max(64),
+    path: z.string().min(1).max(4096),
+  }),
+  z.object({ type: z.literal("requestBotDetails"), botId: z.string().min(1).max(64) }),
+  z.object({
+    type: z.literal("addBotMemory"),
+    botId: z.string().min(1).max(64),
+    text: z.string().min(1).max(1000),
+  }),
+  z.object({
+    type: z.literal("editBotMemory"),
+    botId: z.string().min(1).max(64),
+    memoryId: z.string().min(1).max(64),
+    text: z.string().min(1).max(1000),
+  }),
+  z.object({
+    type: z.literal("deleteBotMemory"),
+    botId: z.string().min(1).max(64),
+    memoryId: z.string().min(1).max(64),
+  }),
+  z.object({ type: z.literal("openBotMemoryFile"), botId: z.string().min(1).max(64) }),
 ]);
 
 export const webviewToHostSchema = z.intersection(

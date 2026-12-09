@@ -69,6 +69,12 @@ const SIDEBAR_ONLY_ACTIONS = new Set<WebviewToHostMessage["type"]>([
   "readMcpServers",
   "setMcpServerEnabled",
   "refreshCommands",
+  "openBot",
+  "createBot",
+  "updateBot",
+  "deleteBot",
+  "startNewBotPart",
+  "openBotPastPart",
 ]);
 
 const SIDEBAR_COLLECTION_TARGET_ACTIONS = new Set<WebviewToHostMessage["type"]>([
@@ -421,6 +427,65 @@ export class WebviewActionDispatcher {
       }
       case "openSettings":
         await vscode.commands.executeCommand("workbench.action.openSettings", "@ext:yesho.pi-coding-agent-vscode");
+        return;
+      case "openBot":
+        await this.#registry.openBot(message.botId);
+        return;
+      case "createBot":
+        await this.#registry.createBot({
+          name: message.name,
+          role: message.role,
+          instructions: message.instructions,
+          color: message.color,
+          ...(message.cwd !== undefined ? { cwd: message.cwd } : {}),
+          ...(message.model !== undefined ? { model: message.model } : {}),
+          ...(message.thinkingLevel !== undefined ? { thinkingLevel: message.thinkingLevel } : {}),
+        });
+        return;
+      case "updateBot": {
+        const details = await this.#registry.updateBot(message.botId, {
+          ...(message.name !== undefined ? { name: message.name } : {}),
+          ...(message.role !== undefined ? { role: message.role } : {}),
+          ...(message.instructions !== undefined ? { instructions: message.instructions } : {}),
+          ...(message.color !== undefined ? { color: message.color } : {}),
+          ...(message.cwd !== undefined ? { cwd: message.cwd } : {}),
+          ...(message.model !== undefined ? { model: message.model } : {}),
+          ...(message.thinkingLevel !== undefined ? { thinkingLevel: message.thinkingLevel } : {}),
+        });
+        connection.post({ type: "botDetails", details });
+        return;
+      }
+      case "deleteBot":
+        await this.#registry.deleteBot(message.botId);
+        return;
+      case "startNewBotPart":
+        await this.#registry.startNewBotPart(message.botId);
+        return;
+      case "openBotPastPart":
+        await this.#registry.openBotPastPart(message.botId, message.path);
+        return;
+      case "requestBotDetails": {
+        const details = await this.#registry.botDetails(message.botId);
+        connection.post({ type: "botDetails", details });
+        return;
+      }
+      case "addBotMemory": {
+        const details = await this.#registry.addBotMemory(message.botId, message.text);
+        connection.post({ type: "botDetails", details });
+        return;
+      }
+      case "editBotMemory": {
+        const details = await this.#registry.editBotMemory(message.botId, message.memoryId, message.text);
+        connection.post({ type: "botDetails", details });
+        return;
+      }
+      case "deleteBotMemory": {
+        const details = await this.#registry.deleteBotMemory(message.botId, message.memoryId);
+        connection.post({ type: "botDetails", details });
+        return;
+      }
+      case "openBotMemoryFile":
+        await this.#registry.openBotMemoryFile(message.botId);
         return;
       case "setStreamingBehavior": {
         const behavior = message.behavior;

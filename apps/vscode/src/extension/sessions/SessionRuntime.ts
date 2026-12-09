@@ -47,6 +47,11 @@ import { SessionEntryState } from "./SessionEntryState.js";
 import { resolvePiModelScope } from "../models/resolvePiModelScope.js";
 import { SessionViewState } from "./SessionViewState.js";
 
+export interface BotLaunchSpec {
+  botId: string;
+  prepareLaunch: () => Promise<{ args: string[]; env: NodeJS.ProcessEnv }>;
+}
+
 export interface SessionRuntimeHooks {
   onChange(runtime: SessionRuntime): void;
   onEditorText(runtime: SessionRuntime, text: string): void;
@@ -82,9 +87,10 @@ export class SessionRuntime {
   #proxyRestartForced = false;
   #appliedQuestionToolEnabled: boolean | null = null;
   #abortRequested = false;
-    #autoNamed = false;
+  #autoNamed = false;
   readonly #sessionTreeBridge: SessionTreeExtensionBridge | null;
   readonly #questionToolBridge: QuestionToolExtensionBridge | null;
+  readonly #botSpec: BotLaunchSpec | null;
 
   constructor(
     id: string,
@@ -99,6 +105,7 @@ export class SessionRuntime {
     readonly isEphemeral = false,
     /** Extra CLI tokens appended verbatim to every launch of this runtime; never persisted or logged. */
     readonly customLaunchArguments: readonly string[] = [],
+    botSpec?: BotLaunchSpec,
   ) {
     this.#id = id;
     const initialConfiguration = configurationProvider();
@@ -106,7 +113,7 @@ export class SessionRuntime {
     this.#viewState = new SessionViewState(id, cwd, title, {
       maxImageBytes: initialConfiguration.maxImageBytes,
       maxImages: 12,
-    }, initialConfiguration.collapseTurnTrace, isEphemeral);
+    }, initialConfiguration.collapseTurnTrace, isEphemeral, botSpec?.botId);
     this.#viewState.setComposerStreamingBehavior(initialConfiguration.streamingBehavior);
     this.#viewState.setQuestionTool({
       configuredEnabled: initialConfiguration.questionToolEnabled,
@@ -119,6 +126,8 @@ export class SessionRuntime {
     this.#hooks = hooks;
     this.#sessionTreeBridge = sessionTreeArtifactPath ? new SessionTreeExtensionBridge(sessionTreeArtifactPath) : null;
     this.#questionToolBridge = questionToolArtifactPath ? new QuestionToolExtensionBridge(questionToolArtifactPath) : null;
+    this.#botSpec = botSpec ?? null;
+    if (this.#botSpec) this.#autoNamed = true;
   }
 
   get id(): string {
@@ -597,6 +606,8 @@ export class SessionRuntime {
     const invocation = configuredPiInvocation(configuration.piExecutable);
     await this.#sessionTreeBridge?.prepare();
     if (configuration.questionToolEnabled) await this.#questionToolBridge?.prepare();
+    const botLaunch = this.#botSpec ? await this.#botSpec.prepareLaunch() : null;
+    if (this.#disposed || lifecycleVersion !== this.#lifecycleVersion) return;
     const args = [
       ...configuration.piArguments,
       ...(this.isEphemeral ? ["--no-session"] : sessionFile ? ["--session", sessionFile] : []),
@@ -605,6 +616,7 @@ export class SessionRuntime {
         : []),
       ...(this.#sessionTreeBridge?.launchArguments() ?? []),
       ...(configuration.questionToolEnabled ? this.#questionToolBridge?.launchArguments() ?? [] : []),
+      ...(botLaunch?.args ?? []),
       // Verbatim by contract — never validate or reorder here (session-lifecycle.SPEC.md).
       ...this.customLaunchArguments,
     ];
@@ -626,6 +638,7 @@ export class SessionRuntime {
         ...proxyEnvironment.env,
         ...(this.#sessionTreeBridge?.launchEnvironment() ?? {}),
         ...(configuration.questionToolEnabled ? this.#questionToolBridge?.launchEnvironment() ?? {} : {}),
+        ...(botLaunch?.env ?? {}),
       },
       ...invocation,
       requestTimeoutMs: 30_000,

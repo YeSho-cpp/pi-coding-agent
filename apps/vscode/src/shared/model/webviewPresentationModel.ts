@@ -1,3 +1,4 @@
+import type { BotProfileView } from "./botModel.js";
 import type {
   CatalogSessionSummaryView,
   SessionSummaryView,
@@ -18,6 +19,8 @@ export interface WebviewPresentationView {
   sessions: SessionSummaryView[];
   /** On-disk Pi sessions for the welcome/history list. */
   catalogSessions?: CatalogSessionSummaryView[];
+  /** Persistent role-based Bots. */
+  bots?: BotProfileView[];
   /** Welcome top bar lists (host-scanned). */
   welcomeSkills?: string[];
   welcomeExtensions?: string[];

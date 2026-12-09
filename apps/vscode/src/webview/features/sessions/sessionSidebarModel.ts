@@ -155,6 +155,7 @@ export function buildSidebarProjectGroups(input: BuildSidebarGroupsInput): Sideb
 
   for (const session of input.sessions) {
     if (session.sessionFile) liveFiles.add(normalizePathKey(session.sessionFile));
+    if (session.botId) continue;
     const group = ensureGroup(session.cwd, session.workingDirectoryLabel);
     const sortTime = sessionLastUsedAt(session, now);
     const item: SidebarSessionItem = {

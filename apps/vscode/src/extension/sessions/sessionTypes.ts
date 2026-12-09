@@ -4,6 +4,7 @@ export interface PersistedSessionRecord {
   cwd: string;
   sessionFile?: string;
   ephemeral?: boolean;
+  botId?: string;
   updatedAt: number;
 }
 

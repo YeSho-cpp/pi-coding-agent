@@ -1,146 +1,63 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/YeSho-cpp/pi-coding-agent/master/apps/vscode/assets/icon.png" alt="Pi Coding Agent UI" width="128">
-</p>
+# Pi Coding Agent UI
 
-<h1 align="center">Pi Coding Agent UI</h1>
+**A native VS Code workspace for [Pi Coding Agent](https://github.com/earendil-works/pi)** — project-grouped session sidebar, persistent role-based Bots with long-term memory, cross-repo file chips, and rich diff/diagram surfaces, powered directly by your local `pi` CLI.
 
-<p align="center">
-  <strong>A <b>Visual Studio Code extension</b> for <a href="https://github.com/earendil-works/pi">Pi Coding Agent</a></strong><br>
-  Native sidebar, editor-context attach, worktree sessions — built around VS Code, not a standalone chat app.
-</p>
+[GitHub Repository](https://github.com/YeSho-cpp/pi-coding-agent) · [中文文档](https://github.com/YeSho-cpp/pi-coding-agent/blob/master/README.zh-CN.md) · [Latest Releases](https://github.com/YeSho-cpp/pi-coding-agent/releases/latest)
 
-<p align="center">
-  <a href="README.md">English</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
-</p>
+![Pi Coding Agent UI workspace in VS Code](https://raw.githubusercontent.com/YeSho-cpp/pi-coding-agent/master/assets/screenshots/hero-workspace-dark.png)
 
-<p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=yesho.pi-coding-agent-vscode"><img src="https://img.shields.io/visual-studio-marketplace/v/yesho.pi-coding-agent-vscode?style=flat-square&label=VS%20Marketplace&logo=visual-studio-code" alt="Marketplace"></a>
-  <img src="https://img.shields.io/badge/VS%20Code-1.99%2B-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white" alt="VS Code">
-  <img src="https://img.shields.io/github/license/YeSho-cpp/pi-coding-agent?style=flat-square" alt="License">
-  <a href="https://github.com/YeSho-cpp/pi-coding-agent"><img src="https://img.shields.io/github/stars/YeSho-cpp/pi-coding-agent?style=flat-square&label=Stars&logo=github" alt="GitHub Stars"></a>
-</p>
+## Highlights
 
-<p align="center">
-  ⭐ <a href="https://github.com/YeSho-cpp/pi-coding-agent"><b>Star the repository on GitHub</b></a> — it takes a second and helps others find the project.
-</p>
+- **Project-Grouped Session Sidebar & Responsive Drawer**: Live and on-disk sessions (up to 80 recent files across multi-root workspace folders) merge into one searchable left tree with per-project `+` creation, compact last-used ages, and inline rename. Panels ≥ 640 px dock the sidebar open with a 4 px drag-resize handle (`180–360 px`); narrower panels open the same tree as a slide-over drawer from the top-left toggle.
+- **Persistent Bots with Long-Term Memory**: Pin specialized assistants (Code Reviewer, Incident Triage, etc.) at the top of the sidebar. Profiles (`profile.json`) and editable long-term memories (`memory.md`) live globally under `~/.pi/agent/bots/<id>/`. Bot sessions automatically inject the bundled `bot-memory` Pi extension (`bot_memory_read`, `bot_memory_remember`, `bot_memory_forget`) and support **New Part** archiving so you can reset context without losing memories.
+- **Native VS Code Adaptation**: Clickable file chips (including `~/` and sibling-repo relative paths), active editor/selection attach, collapsible Changed-Files cards with VS Code Diff, `Ctrl/Cmd+F` in-conversation find, live Mermaid/HTML/SVG previews, MCP server toggles, session tree & fork, and daily Pi CLI update checks.
 
-<p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=yesho.pi-coding-agent-vscode"><b>Install from VS Code Marketplace</b></a>
-</p>
+![Persistent Bot memory modal](https://raw.githubusercontent.com/YeSho-cpp/pi-coding-agent/master/assets/screenshots/bots-memory-dark.png)
 
-**Pi Coding Agent UI** is first and foremost a **VS Code extension** (`yesho.pi-coding-agent-vscode`). It puts [Pi](https://github.com/earendil-works/pi) into the IDE you already use: Activity Bar sidebar, editor-driven context, workspace-aware sessions, and VS Code-native settings/commands.
+## Architecture
 
-It does **not** replace the Pi CLI. The extension launches your installed `pi` and reuses `~/.pi/agent` (models, sessions, skills, settings).
+![Pi Coding Agent UI architecture](https://raw.githubusercontent.com/YeSho-cpp/pi-coding-agent/master/assets/diagrams/architecture-dark.png)
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/YeSho-cpp/pi-coding-agent/master/assets/screenshots/chat-file-chips.png" alt="Pi Coding Agent chat in VS Code with file chips" width="720">
-</p>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/YeSho-cpp/pi-coding-agent/master/assets/screenshots/aligned-code-fence.png" alt="Code fence rendering an aligned ASCII table in Pi chat" width="720">
-</p>
+This extension does **not** replace the Pi CLI — it runs your installed `pi --mode rpc` and reuses `~/.pi/agent` (models, sessions, skills, MCP servers, and Bot memory).
 
-## VS Code adaptation (why this is an editor extension)
+## Prerequisites
 
-| VS Code surface | What you get |
-|---|---|
-| **Activity Bar** | Dedicated **Pi** view container + sidebar webview (`piAgent.chat`) |
-| **Editor** | Open file / selection as context chips; `×` or **Esc** in the editor to detach |
-| **Workspace** | Sessions scoped to the opened folder & git worktrees (same `~/.pi/agent` store as terminal `pi`) |
-| **Quick Pick** | `+` attach uses VS Code Quick Pick; **Material Icon Theme** icons when that extension is installed |
-| **Commands & keys** | Command Palette: `Pi Coding Agent: …`; Esc to dismiss chips/menus |
-| **Settings UI** | All knobs under **`piAgent.*`** in VS Code Settings |
-| **Trusted workspaces** | Extension only activates in trusted folders (Pi gets shell/files access) |
-| **Theme** | UI follows your VS Code color theme (not a fixed web chat skin) |
-| **Panels** | Optional editor-tab session panel; diagnostics export via host |
-| **Shell** | Composer `!` / `!!` run through the extension host’s terminal integration |
-
-### In-product surfaces
-
-- Welcome home: large Pi mark, **current-folder session list**, `…` rename/delete, top bar (version / extensions / skills / settings)
-- Session UI: model picker, thinking level, tool cards, markdown/Mermaid, context ring, permission bar
-- Optional: LM provider path for Copilot Chat consumers (`piAgent.*` persist settings)
-
-## Fork notice
-
-This repository is a **fork and rebrand** focused on **VS Code**:
-
-| Project | Role | License |
-|---|---|---|
-| [frostime/pi-vscode-ui](https://github.com/frostime/pi-vscode-ui) (**FrostPi / Frost UI**) | Primary upstream **VS Code** UI for Pi | AGPL-3.0 |
-| OpenChamber | Editor UI polish reference | see upstream |
-| [tintinweb/vscode-pi-model-chat-provider](https://github.com/tintinweb/vscode-pi-model-chat-provider) | Pi brand mark reference (also a VS Code extension) | MIT |
-
-- Marketplace name: **Pi Coding Agent UI** — sidebar label: **Pi**
-- Extension ID: `yesho.pi-coding-agent-vscode`
-- Settings: `piAgent.*` · Commands: `piAgent.*`
-
-AGPL-3.0 applies to this distribution. See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Legacy notes: [`README.frost-ui.md`](README.frost-ui.md).
-
-## Prerequisites (VS Code)
-
-1. **VS Code 1.99+**, trusted workspace  
-2. **Pi CLI** on `PATH` (or `piAgent.pi.executable`):
+1. **VS Code 1.99+** in a **Trusted Workspace**
+2. **Pi CLI** on `PATH` (or configured in `piAgent.pi.executable`):
 
    ```bash
    npm install -g @earendil-works/pi-coding-agent
    pi --version
    ```
 
-3. Models configured with Pi (`~/.pi` as in the terminal)
+3. Models configured with Pi (`~/.pi/agent`).
 
-## Install as a VS Code extension
+## Composer Shortcuts
 
-### Marketplace
+| Input / Key | Behavior |
+| --- | --- |
+| `@path` | Fuzzy-attach workspace files or folders |
+| `/command` | Run Pi slash commands, skills, or prompt templates |
+| `! <cmd>` | Run a shell command and include output in conversation context |
+| `!! <cmd>` | Run a shell command without adding output to model context |
+| `Ctrl/Cmd + F` | Find inside the active conversation |
+| `Esc` | Dismiss menus, drawer, or attached editor chip |
 
-1. Open **[Pi Coding Agent UI](https://marketplace.visualstudio.com/items?itemName=yesho.pi-coding-agent-vscode)** in the Marketplace (or search inside VS Code: Extensions)  
-2. **Install**  
-3. Click **Pi** in the **Activity Bar**  
+## Key Settings (`piAgent.*`)
 
-### VSIX (sideload)
+Search **Pi Coding Agent** in VS Code Settings to configure all 20 options, including:
 
-```bash
-code --install-extension "artifacts/Pi Coding Agent-<version>.vsix"
-# then: Developer: Reload Window
-```
-
-### From source
-
-```bash
-pnpm install
-pnpm package:vsix
-code --install-extension "artifacts/Pi Coding Agent-<version>.vsix"
-```
-
-## VS Code settings (`piAgent.*`)
-
-Search **Pi Coding Agent** in VS Code Settings.
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `piAgent.pi.executable` | `""` | Path to `pi` if not on PATH |
+| Setting | Default | Description |
+| --- | --- | --- |
+| `piAgent.pi.executable` | `""` | Custom path to `pi` if not on `PATH` |
+| `piAgent.session.startOnOpen` | `true` | Auto-start the restored active session on workspace open |
 | `piAgent.session.autoRename` | `true` | Name sessions from the first prompt |
-| `piAgent.agent.permissionMode` | `ask` | `ask` / `autoConfirm` / `restricted` |
-| `piAgent.composer.streamingBehavior` | `steer` | `steer` (插队) or `followUp` (排队) |
+| `piAgent.session.idleStopMinutes` | `30` | Stop idle background `pi` processes after N minutes |
+| `piAgent.composer.streamingBehavior` | `"steer"` | `steer` (interrupt) or `followUp` (queue) while streaming |
+| `piAgent.conversation.collapseTurnTrace` | `true` | Fold intermediate tool/reasoning trace on completed turns |
+| `piAgent.agent.permissionMode` | `"ask"` | `ask` / `autoConfirm` / `restricted` |
+| `piAgent.updates.check` | `true` | Daily Pi CLI update check with status-bar badge |
 
-## Maintain / publish
+## Fork Notice & License
 
-```bash
-# Publisher: yesho · Extension id: yesho.pi-coding-agent-vscode
-export VSCE_PAT=<Azure DevOps PAT with Marketplace Manage>
-pnpm publish:marketplace   # or upload VSIX in Marketplace manage UI
-```
-
-## GitHub
-
-[https://github.com/YeSho-cpp/pi-coding-agent](https://github.com/YeSho-cpp/pi-coding-agent)
-
-## License
-
-AGPL-3.0 — keep source available and credit upstream FrostPi / Frost UI.
-
-## Credits
-
-- [Pi](https://github.com/earendil-works/pi) — Mario Zechner / earendil-works  
-- [FrostPi / Frost UI](https://github.com/frostime/pi-vscode-ui) — upstream VS Code UI  
-- [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT) — file-theme icons for context chips, plus a bundled fallback subset  
+Forked from [frostime/pi-vscode-ui](https://github.com/frostime/pi-vscode-ui) (**FrostPi / Frost UI**, AGPL-3.0) with UI inspiration from [OpenChamber](https://github.com/openchamber/openchamber) and [DS Bot](https://github.com/Fei2411/DeepSeek-Bot). Distributed under **AGPL-3.0**.

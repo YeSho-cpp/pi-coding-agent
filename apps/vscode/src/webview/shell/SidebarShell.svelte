@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { BotCreateInput, BotProfileView, BotUpdateInput } from "$shared/model/botModel";
   import type {
     CatalogSessionSummaryView,
     SessionSummaryView,
@@ -8,11 +9,13 @@
   import { onDestroy, onMount } from "svelte";
 
   import { patchWebviewState, postToHost, readWebviewState } from "../bridge/vscodeBridge";
+  import BotDialog from "../features/bots/BotDialog.svelte";
   import { draftForHost } from "../features/composer/composerDraftSync";
   import OnboardingView from "../features/onboarding/OnboardingView.svelte";
   import ExternalizedSessionView from "../features/sessions/ExternalizedSessionView.svelte";
   import SessionHeader from "../features/sessions/SessionHeader.svelte";
   import SessionSidebar from "../features/sessions/SessionSidebar.svelte";
+  import { botDetailsStore } from "../state/sessionViewStore.svelte";
   import SessionInteraction from "./SessionInteraction.svelte";
 
   const SIDEBAR_WIDE_THRESHOLD = 640;
@@ -31,6 +34,7 @@
     draftAuthority,
     catalogSessions = [],
     workspaceFolders = [],
+    bots = [],
   }: {
     sessions: SessionSummaryView[];
     session: SessionViewModel;
@@ -38,7 +42,19 @@
     draftAuthority: "webview" | "host";
     catalogSessions?: CatalogSessionSummaryView[];
     workspaceFolders?: WorkspaceFolderView[];
+    bots?: BotProfileView[];
   } = $props();
+
+  let botModal = $state<{ mode: "create" } | { mode: "details"; botId: string } | null>(null);
+  const activeBot = $derived(session.botId ? bots.find((bot) => bot.id === session.botId) ?? null : null);
+  const inspectedBot = $derived.by(() => {
+    const modal = botModal;
+    return modal?.mode === "details" ? bots.find((bot) => bot.id === modal.botId) ?? null : null;
+  });
+  const inspectedDetails = $derived.by(() => {
+    const modal = botModal;
+    return modal?.mode === "details" && $botDetailsStore?.bot.id === modal.botId ? $botDetailsStore : null;
+  });
 
   const saved = readWebviewState();
   let wideOpen = $state<boolean>(typeof saved.sidebarOpenWide === "boolean" ? saved.sidebarOpenWide : true);
@@ -155,6 +171,55 @@
   function resumeSession(): void {
     postToHost({ type: "resumeSession" });
   }
+
+  function openBot(botId: string): void {
+    postToHost({ type: "openBot", botId });
+  }
+
+  function openCreateBotModal(): void {
+    botModal = { mode: "create" };
+  }
+
+  function openBotDetailsModal(botId: string): void {
+    botModal = { mode: "details", botId };
+    postToHost({ type: "requestBotDetails", botId });
+  }
+
+  function createBot(input: BotCreateInput): void {
+    postToHost({ type: "createBot", ...input });
+  }
+
+  function updateBot(botId: string, patch: BotUpdateInput): void {
+    postToHost({ type: "updateBot", botId, ...patch });
+  }
+
+  function deleteBot(botId: string): void {
+    postToHost({ type: "deleteBot", botId });
+  }
+
+  function startNewBotPart(botId: string): void {
+    postToHost({ type: "startNewBotPart", botId });
+  }
+
+  function openBotPastPart(botId: string, path: string): void {
+    postToHost({ type: "openBotPastPart", botId, path });
+  }
+
+  function addBotMemory(botId: string, text: string): void {
+    postToHost({ type: "addBotMemory", botId, text });
+  }
+
+  function editBotMemory(botId: string, memoryId: string, text: string): void {
+    postToHost({ type: "editBotMemory", botId, memoryId, text });
+  }
+
+  function deleteBotMemory(botId: string, memoryId: string): void {
+    postToHost({ type: "deleteBotMemory", botId, memoryId });
+  }
+
+  function openBotMemoryFile(botId: string): void {
+    postToHost({ type: "openBotMemoryFile", botId });
+  }
 </script>
 
 <svelte:window onkeydown={(event) => {
@@ -171,7 +236,9 @@
         {sessions}
         {catalogSessions}
         {workspaceFolders}
+        {bots}
         activeId={session.id}
+        activeBotId={session.botId ?? null}
         onselect={selectSession}
         onopencatalog={openCatalogSession}
         oncreate={createSession}
@@ -181,6 +248,9 @@
         onrenamecatalog={renameCatalogSession}
         ondeletecatalog={deleteCatalogSession}
         onresume={resumeSession}
+        onopenbot={openBot}
+        oncreatebot={openCreateBotModal}
+        oninspectbot={openBotDetailsModal}
       />
       <div
         class="sidebar-resize-handle"
@@ -204,6 +274,9 @@
         active={session}
         {sidebarOpen}
         ontogglesidebar={toggleSidebar}
+        {activeBot}
+        onopenbotdetails={activeBot ? () => openBotDetailsModal(activeBot.id) : undefined}
+        onstartnewbotpart={activeBot ? () => startNewBotPart(activeBot.id) : undefined}
       />
       {#if externalized}
         <ExternalizedSessionView {session} />
@@ -227,7 +300,9 @@
         {sessions}
         {catalogSessions}
         {workspaceFolders}
+        {bots}
         activeId={session.id}
+        activeBotId={session.botId ?? null}
         onselect={selectSession}
         onopencatalog={openCatalogSession}
         oncreate={createSession}
@@ -237,8 +312,30 @@
         onrenamecatalog={renameCatalogSession}
         ondeletecatalog={deleteCatalogSession}
         onresume={resumeSession}
+        onopenbot={openBot}
+        oncreatebot={() => { closeDrawer(); openCreateBotModal(); }}
+        oninspectbot={(botId) => { closeDrawer(); openBotDetailsModal(botId); }}
         onpick={closeDrawer}
       />
     </div>
+  {/if}
+
+  {#if botModal}
+    <BotDialog
+      mode={botModal.mode}
+      bot={inspectedBot}
+      details={inspectedDetails}
+      {workspaceFolders}
+      onclose={() => { botModal = null; }}
+      oncreate={createBot}
+      onupdate={updateBot}
+      ondelete={deleteBot}
+      onnewpart={startNewBotPart}
+      onopenpastpart={openBotPastPart}
+      onaddmemory={addBotMemory}
+      oneditmemory={editBotMemory}
+      ondeletememory={deleteBotMemory}
+      onopenmemoryfile={openBotMemoryFile}
+    />
   {/if}
 </div>

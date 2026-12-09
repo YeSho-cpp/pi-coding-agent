@@ -15,7 +15,7 @@ import { deliverWorkspaceFileSuggestions } from "../features/composer/fileSugges
 import { promptSubmissionResult } from "../features/composer/promptSubmissionStore.svelte";
 import { resolveForkResult } from "../features/conversation/forkMessageClient";
 import { deliverMarkdownImageResult } from "../features/conversation/markdown/markdownImageClient";
-import { composerFocusTick, mcpServers, presentationStore, showToast } from "../state/sessionViewStore.svelte";
+import { botDetailsStore, composerFocusTick, mcpServers, presentationStore, showToast } from "../state/sessionViewStore.svelte";
 import { get } from "svelte/store";
 
 import { postToHost } from "./vscodeBridge";
@@ -34,6 +34,7 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
         ...message.presentation,
         workspaceFolders: message.presentation.workspaceFolders ?? [],
         catalogSessions: message.presentation.catalogSessions ?? [],
+        bots: message.presentation.bots ?? [],
       });
       if (message.presentation.displayedSession && message.draft) {
         applyHostDraft(message.presentation.displayedSession.id, message.draft);
@@ -59,6 +60,7 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
           ...incoming,
           workspaceFolders: incoming.workspaceFolders ?? current.workspaceFolders ?? [],
           catalogSessions: incoming.catalogSessions ?? current.catalogSessions ?? [],
+          bots: incoming.bots ?? current.bots ?? [],
           displayedSession,
         };
       });
@@ -132,6 +134,9 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
       break;
     case "fileIconResult":
       deliverFileIcon(message.requestId, message.dataUri);
+      break;
+    case "botDetails":
+      botDetailsStore.set(message.details);
       break;
   }
 }

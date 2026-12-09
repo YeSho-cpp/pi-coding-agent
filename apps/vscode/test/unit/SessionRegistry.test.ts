@@ -219,6 +219,79 @@ process.on("SIGTERM", () => process.exit(0));
     expect(registry.snapshot().activeSession?.cwd).toBe(dir);
   });
 
+  it("launches a persistent bot with its system prompt and memory env, and archives the old part on new part", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "frostui-registry-bot-"));
+    const previousAgentDir = process.env.PI_CODING_AGENT_DIR;
+    process.env.PI_CODING_AGENT_DIR = join(dir, "agent");
+    const launchLog = join(dir, "launches.jsonl");
+    const fakePi = join(dir, "fake-pi.cjs");
+    await writeFile(fakePi, String.raw`#!/usr/bin/env node
+const fs = require("node:fs");
+const path = require("node:path");
+const launchLog = process.env.TEST_BOT_LAUNCH_LOG;
+fs.appendFileSync(launchLog, JSON.stringify({ argv: process.argv.slice(2), memFile: process.env.PI_BOT_MEMORY_FILE, botName: process.env.PI_BOT_NAME }) + "\n");
+const sessionFile = path.join(path.dirname(launchLog), "part-" + Date.now() + "-" + Math.random().toString(16).slice(2) + ".jsonl");
+fs.writeFileSync(sessionFile, '{"type":"session","version":3,"id":"bot"}\n');
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", chunk => {
+  input += chunk;
+  while (input.includes("\n")) {
+    const index = input.indexOf("\n");
+    const command = JSON.parse(input.slice(0, index));
+    input = input.slice(index + 1);
+    const response = { type: "response", id: command.id, success: true };
+    if (command.type === "get_state") response.data = { model: null, thinkingLevel: "off", isStreaming: false, isCompacting: false, sessionFile, sessionId: "bot" };
+    else if (command.type === "get_entries") response.data = { entries: [], leafId: null };
+    else if (command.type === "get_messages") response.data = { messages: [] };
+    else if (command.type === "get_available_models") response.data = { models: [] };
+    else if (command.type === "get_commands") response.data = { commands: [] };
+    else if (command.type === "get_session_stats") response.data = { sessionFile, sessionId: "bot", userMessages: 0, assistantMessages: 0, toolCalls: 0, toolResults: 0, totalMessages: 0, tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 }, cost: 0 };
+    process.stdout.write(JSON.stringify(response) + "\n");
+  }
+});
+process.on("SIGTERM", () => process.exit(0));
+`);
+    process.env.TEST_BOT_LAUNCH_LOG = launchLog;
+    try {
+      testEnvironment.cwd = dir;
+      testEnvironment.piExecutable = fakePi;
+      const logger = { error: vi.fn(), info: vi.fn() };
+      const registry = new SessionRegistry(createContext() as never, logger as never);
+      registries.push(registry);
+
+      const bot = await registry.createBot({
+        name: "Mori 助手",
+        role: "内核分析",
+        instructions: "先给结论",
+        color: "#3b82f6",
+        cwd: dir,
+      });
+      expect(logger.error.mock.calls).toEqual([]);
+      await waitFor(() => registry.snapshot().activeSession?.status === "ready");
+      await registry.addBotMemory(bot.id, "SDMA 优先检查队列深度");
+      await registry.startNewBotPart(bot.id);
+      await waitFor(() => (registry.snapshot().bots?.find((b) => b.id === bot.id)?.pastParts.length ?? 0) === 1);
+
+      const { readFile } = await import("node:fs/promises");
+      const launches = (await readFile(launchLog, "utf8"))
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line) as { argv: string[]; memFile?: string; botName?: string });
+      expect(launches).toHaveLength(2);
+      expect(launches[0]?.botName).toBe("Mori 助手");
+      expect(launches[0]?.memFile).toContain(bot.id);
+      const secondPromptIdx = launches[1]!.argv.indexOf("--append-system-prompt");
+      expect(secondPromptIdx).toBeGreaterThanOrEqual(0);
+      expect(launches[1]!.argv[secondPromptIdx + 1]).toContain("SDMA 优先检查队列深度");
+      await registry.dispose();
+    } finally {
+      delete process.env.TEST_BOT_LAUNCH_LOG;
+      if (previousAgentDir === undefined) delete process.env.PI_CODING_AGENT_DIR;
+      else process.env.PI_CODING_AGENT_DIR = previousAgentDir;
+    }
+  });
+
   it("blocks Fork while custom session creation is waiting for launch arguments", async () => {
     testEnvironment.cwd = resolve("test/e2e/fixtures/workspace");
     let resolveInput: (value: string | undefined) => void = () => undefined;

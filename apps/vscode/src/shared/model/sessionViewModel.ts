@@ -1,5 +1,6 @@
 import type { RpcCommandDescriptor, RpcModel, RpcSessionStats, StreamingBehavior, ThinkingLevel } from "@frostime/pi-rpc";
 
+import type { BotProfileView } from "./botModel.js";
 import type { ConversationItemView, ImageAttachmentView, QueuedPromptView } from "./conversationModel.js";
 import type { ExtensionStatusView, ExtensionWidgetView, PendingExtensionUiView } from "./extensionUiModel.js";
 
@@ -20,6 +21,8 @@ export interface SessionSummaryView {
   requiresUserInput: boolean;
   /** On-disk JSONL session path when backed by a saved session file (used to deduplicate catalog entries). */
   sessionFile?: string;
+  /** Persistent Bot id when this session is owned by a Bot. */
+  botId?: string;
   /**
    * When the session was last used (opened, renamed, or a run settled) — not the time of its last
    * message. Epoch milliseconds; always present so the list can order and label rows.
@@ -72,6 +75,8 @@ export interface SessionViewModel {
   historyStatus: SessionHistoryStatus;
   sessionFile?: string;
   sessionId?: string;
+  /** Persistent Bot id when this session is owned by a Bot. */
+  botId?: string;
   model: RpcModel | null;
   thinkingLevel: ThinkingLevel;
   availableModels: RpcModel[];
@@ -124,6 +129,8 @@ export interface WorkspaceViewModel {
   sessions: SessionSummaryView[];
   /** Historical sessions discovered under ~/.pi/agent for this workspace tree. */
   catalogSessions: CatalogSessionSummaryView[];
+  /** Persistent role-based Bots stored under ~/.pi/agent/bots. */
+  bots?: BotProfileView[];
   /** Welcome chrome: discovered Pi skills / extensions (names). */
   welcomeSkills: string[];
   welcomeExtensions: string[];

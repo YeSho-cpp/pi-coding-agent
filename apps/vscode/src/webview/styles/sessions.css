@@ -800,3 +800,52 @@ button.session-heading.active { background: var(--frost-hover); }
 }
 .sidebar-footer-btn:hover { color: var(--frost-text); background: var(--frost-hover); }
 
+.bot-avatar.sm {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.sidebar-bot-row { padding-left: 10px; }
+.sidebar-bot-create-hint {
+  width: calc(100% - 12px);
+  margin: 2px 6px 4px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px dashed var(--frost-border-soft);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--frost-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.sidebar-bot-create-hint:hover {
+  color: var(--frost-text);
+  background: var(--frost-hover);
+  border-color: var(--frost-border);
+}
+.sidebar-section-divider {
+  height: 1px;
+  margin: 5px 6px 7px;
+  background: var(--frost-border-soft);
+}
+.bot-header-role {
+  flex: 0 1 auto;
+  max-width: 18em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--frost-muted);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+

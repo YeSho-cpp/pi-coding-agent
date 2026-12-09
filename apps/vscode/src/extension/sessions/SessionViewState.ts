@@ -24,6 +24,7 @@ export class SessionViewState {
     attachmentLimits: AttachmentLimitsView = { maxImageBytes: 10 * 1024 * 1024, maxImages: 12 },
     collapseTurnTrace = true,
     isEphemeral = false,
+    botId?: string,
   ) {
     this.#view = {
       id,
@@ -31,6 +32,7 @@ export class SessionViewState {
       cwd,
       status: "stopped",
       isEphemeral,
+      ...(botId ? { botId } : {}),
       isStreaming: false,
       isCompacting: false,
       isForking: false,

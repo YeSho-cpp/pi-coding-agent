@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { BotProfileView } from "$shared/model/botModel";
   import type { SessionSummaryView, SessionViewModel } from "$shared/model/sessionViewModel";
 
   import { postToHost } from "../../bridge/vscodeBridge";
@@ -15,11 +16,17 @@
     active,
     sidebarOpen = false,
     ontogglesidebar,
+    activeBot = null,
+    onopenbotdetails,
+    onstartnewbotpart,
   }: {
     sessions: SessionSummaryView[];
     active: SessionViewModel;
     sidebarOpen?: boolean;
     ontogglesidebar?: () => void;
+    activeBot?: BotProfileView | null;
+    onopenbotdetails?: (() => void) | undefined;
+    onstartnewbotpart?: (() => void) | undefined;
   } = $props();
   let editing = $state(false);
   let titleDraft = $state("");
@@ -276,8 +283,17 @@
           title={active.cwd}
           onclick={() => { sessionListOpen = !sessionListOpen; menuOpen = false; launcherOpen = false; }}
         >
-          <StatusDot status={active.status} />
-          <span class="session-title">{active.title}</span>
+          {#if activeBot}
+            <span class="bot-avatar sm" style={`background:${activeBot.color}`} aria-hidden="true">
+              {Array.from(activeBot.name.trim())[0]?.toUpperCase() || "B"}
+            </span>
+          {:else}
+            <StatusDot status={active.status} />
+          {/if}
+          <span class="session-title">{activeBot ? activeBot.name : active.title}</span>
+          {#if activeBot?.role}
+            <span class="bot-header-role" title={activeBot.role}>{activeBot.role}</span>
+          {/if}
           {#if active.isEphemeral}<span class="ephemeral-badge">临时</span>{/if}
           <span class="session-inline-status">
             {#if active.workingDirectoryLabel && !sidebarOpen}
@@ -302,6 +318,20 @@
     </div>
 
     <div class="session-actions">
+      {#if activeBot && onstartnewbotpart}
+        <IconButton
+          icon="new-file"
+          label="开启新段（归档当前对话，保留记忆）"
+          onclick={() => { closeMenus(); onstartnewbotpart(); }}
+        />
+      {/if}
+      {#if activeBot && onopenbotdetails}
+        <IconButton
+          icon="hubot"
+          label={`管理 ${activeBot.name}（资料与记忆）`}
+          onclick={() => { closeMenus(); onopenbotdetails(); }}
+        />
+      {/if}
       <div class="session-menu-wrap">
         <IconButton icon="add" label="New or resume session" active={launcherOpen} onclick={() => { launcherOpen = !launcherOpen; menuOpen = false; sessionListOpen = false; }} />
         {#if launcherOpen}

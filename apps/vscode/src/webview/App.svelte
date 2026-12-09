@@ -54,6 +54,7 @@
       draftAuthority={$presentationStore.composerDraftAuthority}
       catalogSessions={$presentationStore.catalogSessions ?? []}
       workspaceFolders={$presentationStore.workspaceFolders ?? []}
+      bots={$presentationStore.bots ?? []}
     />
   {/if}
 

@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.39] - 2026-12-09
+
+### Added
+
+- **Persistent role-based Bots with long-term memory.** A collapsible `Bots` section now sits
+  at the top of the left sidebar with a `+` creation modal (including quick templates for
+  general assistant, code review, and debugging). Each Bot stores its profile (`profile.json`)
+  and editable long-term memory (`memory.md`) globally under `~/.pi/agent/bots/<id>/`, carries
+  its own instructions, avatar color, optional working directory, model, and thinking level,
+  and continues one conversation instead of spawning a new session on every click.
+- **Built-in `bot-memory` Pi extension and New Part handoff.** Bot sessions automatically load
+  a bundled `bot-memory.js` extension exposing `bot_memory_read`, `bot_memory_remember`, and
+  `bot_memory_forget`, and inject current memories into `--append-system-prompt` on each launch.
+  The Bot details modal lets you add/edit/delete memories (or open `memory.md` directly in VS
+  Code), edit profile settings, archive the current thread via **开启新段** (starting a clean
+  part while keeping long-term memory), and reopen archived past parts. Bot-owned sessions are
+  excluded from the project tree below so they never appear twice.
+
 ## [1.1.38] - 2026-12-03
 
 ### Added

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { BotProfileView } from "$shared/model/botModel";
   import type {
     CatalogSessionSummaryView,
     SessionSummaryView,
@@ -6,13 +7,16 @@
   } from "$shared/model/sessionViewModel";
 
   import { patchWebviewState, readWebviewState } from "../../bridge/vscodeBridge";
+  import { formatSessionAge } from "./sessionAge";
   import { buildSidebarProjectGroups, type SidebarProjectGroup, type SidebarSessionItem } from "./sessionSidebarModel";
 
   let {
     sessions,
     catalogSessions = [],
     workspaceFolders = [],
+    bots = [],
     activeId,
+    activeBotId = null,
     onselect,
     onopencatalog,
     oncreate,
@@ -22,12 +26,17 @@
     onrenamecatalog,
     ondeletecatalog,
     onresume,
+    onopenbot,
+    oncreatebot,
+    oninspectbot,
     onpick,
   }: {
     sessions: SessionSummaryView[];
     catalogSessions?: CatalogSessionSummaryView[];
     workspaceFolders?: WorkspaceFolderView[];
+    bots?: BotProfileView[];
     activeId: string | null;
+    activeBotId?: string | null;
     onselect: (sessionId: string) => void;
     onopencatalog: (path: string) => void;
     oncreate: (cwd?: string) => void;
@@ -37,6 +46,9 @@
     onrenamecatalog: (path: string, name: string) => void;
     ondeletecatalog: (path: string) => void;
     onresume: () => void;
+    onopenbot?: (botId: string) => void;
+    oncreatebot?: () => void;
+    oninspectbot?: (botId: string) => void;
     onpick?: () => void;
   } = $props();
 
@@ -66,6 +78,17 @@
   );
 
   const searching = $derived(query.trim().length > 0);
+  const filteredBots = $derived.by(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return bots;
+    return bots.filter(
+      (bot) => bot.name.toLowerCase().includes(needle)
+        || bot.role.toLowerCase().includes(needle)
+        || bot.instructions.toLowerCase().includes(needle),
+    );
+  });
+  const showBotsSection = $derived(Boolean(onopenbot || oncreatebot || bots.length > 0) && (!searching || filteredBots.length > 0));
+  const botsExpanded = $derived(searching ? true : !(collapsedOverrides.__bots__ ?? false));
   const firstNonEmptyKey = $derived(groups.find((group) => group.items.length > 0)?.key ?? groups[0]?.key ?? null);
 
   $effect(() => {
@@ -124,6 +147,28 @@
     onpick?.();
   }
 
+  function toggleBotsSection(): void {
+    const nextCollapsed = botsExpanded;
+    collapsedOverrides = { ...collapsedOverrides, __bots__: nextCollapsed };
+    patchWebviewState({ collapsedProjectMap: collapsedOverrides });
+  }
+
+  function botDotClass(bot: BotProfileView): string | null {
+    if (bot.requiresUserInput) return "attention";
+    if (bot.status === "running" || bot.status === "starting") return "running";
+    if (bot.status === "failed") return "failed";
+    return null;
+  }
+
+  function botInitial(name: string): string {
+    return Array.from(name.trim())[0]?.toUpperCase() || "B";
+  }
+
+  function botAgeLabel(bot: BotProfileView): string | null {
+    if (bot.status === "running" || bot.requiresUserInput) return "now";
+    return formatSessionAge(bot.updatedAt);
+  }
+
   function statusDotClass(item: SidebarSessionItem): string | null {
     if (item.kind !== "live") return null;
     if (item.requiresUserInput) return "attention";
@@ -165,7 +210,94 @@
   </div>
 
   <div class="sidebar-scroll" role="navigation" aria-label="项目与会话">
-    {#if groups.length === 0}
+    {#if showBotsSection}
+      <section class="sidebar-group sidebar-bots-section" data-bots-section>
+        <div class="sidebar-group-head">
+          <button
+            type="button"
+            class="sidebar-group-toggle"
+            aria-expanded={botsExpanded}
+            onclick={toggleBotsSection}
+          >
+            <span class="codicon codicon-hubot sidebar-folder-icon" aria-hidden="true"></span>
+            <span class="sidebar-group-name">Bots</span>
+            <span
+              class="codicon sidebar-group-chevron"
+              class:codicon-chevron-down={botsExpanded}
+              class:codicon-chevron-right={!botsExpanded}
+              aria-hidden="true"
+            ></span>
+          </button>
+          {#if oncreatebot}
+            <button
+              type="button"
+              class="sidebar-group-add"
+              aria-label="新建 Bot"
+              title="新建专属 Bot"
+              onclick={(event) => { event.stopPropagation(); oncreatebot(); }}
+            >
+              <span class="codicon codicon-add" aria-hidden="true"></span>
+            </button>
+          {/if}
+        </div>
+        {#if botsExpanded}
+          {#if filteredBots.length === 0}
+            {#if oncreatebot}
+              <button type="button" class="sidebar-bot-create-hint" onclick={() => oncreatebot()}>
+                <span class="codicon codicon-add" aria-hidden="true"></span>
+                <span>新建专属 Bot</span>
+              </button>
+            {/if}
+          {:else}
+            <div class="sidebar-group-items" role="list">
+              {#each filteredBots as bot (bot.id)}
+                {@const dot = botDotClass(bot)}
+                {@const age = botAgeLabel(bot)}
+                <div
+                  class="sidebar-row sidebar-bot-row"
+                  class:active={activeBotId === bot.id}
+                  role="listitem"
+                  data-bot-id={bot.id}
+                >
+                  <button
+                    type="button"
+                    class="sidebar-row-select"
+                    aria-current={activeBotId === bot.id ? "page" : undefined}
+                    title={bot.role ? `${bot.name} — ${bot.role}` : bot.name}
+                    onclick={() => { onopenbot?.(bot.id); onpick?.(); }}
+                  >
+                    <span class="bot-avatar sm" style={`background:${bot.color}`} aria-hidden="true">{botInitial(bot.name)}</span>
+                    <span class="sidebar-row-title">{bot.name}</span>
+                    {#if dot}
+                      <span class={`sidebar-dot ${dot}`} aria-hidden="true"></span>
+                    {/if}
+                  </button>
+                  {#if age}
+                    <span class="sidebar-row-age" aria-hidden="true">{age}</span>
+                  {/if}
+                  {#if oninspectbot}
+                    <span class="sidebar-row-actions">
+                      <button
+                        type="button"
+                        class="sidebar-row-btn"
+                        aria-label={`管理 ${bot.name}`}
+                        title="资料与长期记忆"
+                        onclick={(event) => { event.stopPropagation(); oninspectbot(bot.id); }}
+                      >
+                        <span class="codicon codicon-settings-gear" aria-hidden="true"></span>
+                      </button>
+                    </span>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          {/if}
+        {/if}
+      </section>
+      <div class="sidebar-section-divider" aria-hidden="true"></div>
+    {/if}
+
+    {#if groups.length === 0 && filteredBots.length === 0}
       <div class="sidebar-empty">
         {#if searching}
           没有匹配的会话

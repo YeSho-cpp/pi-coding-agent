@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" width="960" height="344" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#6c7891" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#4daafc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="344" rx="14" fill="#12151c" stroke="#262c38" stroke-width="1"/>
+  <text x="32" y="34" font-size="11" font-weight="600" letter-spacing="1.2" fill="#7c879d">ARCHITECTURE · EXTENSION HOST ↔ LOCAL PI CLI</text>
+
+  <!-- Column 1: VS Code Webview -->
+  <rect x="32" y="54" width="244" height="258" rx="10" fill="#181c26" stroke="#2d3648" stroke-width="1"/>
+  <rect x="44" y="66" width="84" height="20" rx="10" fill="#1d324d" stroke="#315482" stroke-width="0.7"/>
+  <text x="86" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#7cc0ff">WEBVIEW UI</text>
+  <text x="44" y="106" font-size="14" font-weight="600" fill="#e6eaf2">VS Code Sidebar &amp; Tab</text>
+  <text x="44" y="123" font-size="11" fill="#8b95a8">Svelte 5 · Native VS Code Theme</text>
+
+  <rect x="44" y="138" width="220" height="44" rx="7" fill="#1f2533" stroke="#30394d" stroke-width="0.8"/>
+  <text x="56" y="156" font-size="12" font-weight="500" fill="#dbe2ee">Left Project Sidebar &amp; Bots</text>
+  <text x="56" y="172" font-size="10.5" fill="#8b95a8">Search · Groups · Dock / Drawer</text>
+
+  <rect x="44" y="190" width="220" height="44" rx="7" fill="#1f2533" stroke="#30394d" stroke-width="0.8"/>
+  <text x="56" y="208" font-size="12" font-weight="500" fill="#dbe2ee">Rich Conversation Surface</text>
+  <text x="56" y="224" font-size="10.5" fill="#8b95a8">Diff Cards · Mermaid/SVG · File Chips</text>
+
+  <rect x="44" y="242" width="220" height="54" rx="7" fill="#1f2533" stroke="#30394d" stroke-width="0.8"/>
+  <text x="56" y="262" font-size="12" font-weight="500" fill="#dbe2ee">Smart Composer</text>
+  <text x="56" y="279" font-size="10.5" fill="#8b95a8">@files · /commands · ! / !! shell</text>
+
+  <!-- Column 2: Extension Host -->
+  <rect x="356" y="54" width="248" height="258" rx="10" fill="#172022" stroke="#284044" stroke-width="1"/>
+  <rect x="368" y="66" width="110" height="20" rx="10" fill="#173832" stroke="#2b6b5d" stroke-width="0.7"/>
+  <text x="423" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#6ee7b7">EXTENSION HOST</text>
+  <text x="368" y="106" font-size="14" font-weight="600" fill="#e6eaf2">Orchestration &amp; IDE Bridge</text>
+  <text x="368" y="123" font-size="11" fill="#88a19d">TypeScript · Bridge v3.2 Deltas</text>
+
+  <rect x="368" y="138" width="224" height="44" rx="7" fill="#1d2a2d" stroke="#2d474a" stroke-width="0.8"/>
+  <text x="380" y="156" font-size="12" font-weight="500" fill="#dbeee9">SessionRegistry &amp; BotStore</text>
+  <text x="380" y="172" font-size="10.5" fill="#8ca8a3">Multi-root · Worktrees · Idle Reaper</text>
+
+  <rect x="368" y="190" width="224" height="44" rx="7" fill="#1d2a2d" stroke="#2d474a" stroke-width="0.8"/>
+  <text x="380" y="208" font-size="12" font-weight="500" fill="#dbeee9">Editor &amp; Workspace Resolvers</text>
+  <text x="380" y="224" font-size="10.5" fill="#8ca8a3">Cross-repo Chips · ~/ · Diff Base</text>
+
+  <rect x="368" y="242" width="224" height="54" rx="7" fill="#1d2a2d" stroke="#2d474a" stroke-width="0.8"/>
+  <text x="380" y="262" font-size="12" font-weight="500" fill="#dbeee9">Bundled Pi Extensions</text>
+  <text x="380" y="279" font-size="9.8" fill="#8ca8a3">session-tree · question-tool · bot-memory</text>
+
+  <!-- Column 3: Local Pi CLI + Disk -->
+  <rect x="684" y="54" width="244" height="150" rx="10" fill="#211c17" stroke="#473927" stroke-width="1"/>
+  <rect x="696" y="66" width="96" height="20" rx="10" fill="#3d2e18" stroke="#755628" stroke-width="0.7"/>
+  <text x="744" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#fbbf24">LOCAL PI CLI</text>
+  <text x="696" y="106" font-size="14" font-weight="600" fill="#f3ece2">pi --mode rpc</text>
+  <text x="696" y="124" font-size="11" fill="#b4a38c">Your installed Pi runtime</text>
+  <text x="696" y="148" font-size="11" fill="#d9ccb8">• Agent loop, bash/read/edit/write</text>
+  <text x="696" y="166" font-size="11" fill="#d9ccb8">• MCP servers, skills &amp; models</text>
+  <text x="696" y="184" font-size="11" fill="#d9ccb8">• Steer / follow-up / tree fork</text>
+
+  <rect x="684" y="220" width="244" height="92" rx="10" fill="#1a1824" stroke="#393352" stroke-width="1"/>
+  <text x="698" y="244" font-size="12.5" font-weight="600" fill="#e0daf7">~/.pi/agent/  (Shared Store)</text>
+  <text x="698" y="264" font-size="11" fill="#a7a0c2">sessions/ · models.json · mcp.json</text>
+  <text x="698" y="282" font-size="11" fill="#a7a0c2">bots/&lt;id&gt;/profile.json &amp; memory.md</text>
+  <text x="698" y="299" font-size="10" fill="#7d7699">Same data as terminal pi — zero lock-in</text>
+
+  <!-- Connectors -->
+  <line x1="278" y1="164" x2="352" y2="164" stroke="#4daafc" stroke-width="1.5" marker-start="url(#arrow-accent)" marker-end="url(#arrow-accent)"/>
+  <text x="316" y="151" text-anchor="middle" font-size="10" fill="#7cc0ff">postMessage</text>
+  <text x="316" y="181" text-anchor="middle" font-size="9.5" fill="#6c7891">turn patches</text>
+
+  <line x1="606" y1="128" x2="680" y2="128" stroke="#6c7891" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="644" y="115" text-anchor="middle" font-size="10" fill="#9ca7bc">JSONL RPC</text>
+  <text x="644" y="145" text-anchor="middle" font-size="9.5" fill="#6c7891">stdin / stdout</text>
+
+  <line x1="606" y1="266" x2="680" y2="266" stroke="#6c7891" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="806" y1="205" x2="806" y2="217" stroke="#6c7891" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</svg>

@@ -42,6 +42,17 @@ await Promise.all([
     sourcesContent: sourcemap,
     logLevel: "info",
   }),
+  esbuild.build({
+    entryPoints: ["pi-extensions/bot-memory.ts"],
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    target: "node20",
+    outfile: "dist/pi-extensions/bot-memory.js",
+    sourcemap,
+    sourcesContent: sourcemap,
+    logLevel: "info",
+  }),
 ]);
 
 // Oniguruma is a binary: esbuild bundles its JS loader, the wasm ships next to the bundle and

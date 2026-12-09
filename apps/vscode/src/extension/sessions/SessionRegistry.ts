@@ -11,8 +11,20 @@ import type { RpcExtensionUiResponse, StreamingBehavior, ThinkingLevel } from "@
 import * as vscode from "vscode";
 
 import type { WebviewImageInput } from "../../shared/bridge/webviewToHost.js";
+import {
+  BOT_MEMORY_FILE_ENV,
+  BOT_NAME_ENV,
+  buildBotSystemPrompt,
+} from "../../shared/bot-memory/botMemoryFormat.js";
+import type {
+  BotCreateInput,
+  BotDetailsView,
+  BotProfileView,
+  BotUpdateInput,
+} from "../../shared/model/botModel.js";
 import type { QuestionDraftSubmission } from "../../shared/question-tool/questionToolProtocol.js";
 import type { CatalogSessionSummaryView, SessionRuntimeStatus, SessionSummaryView, SessionViewModel, WorkspaceViewModel } from "../../shared/model/sessionViewModel.js";
+import { BotStore, type StoredBotRecord } from "../bots/BotStore.js";
 import { readConfiguration } from "../configuration/readConfiguration.js";
 import { workspaceUriForPath } from "../configuration/workspaceScope.js";
 import type { DiagnosticLogger } from "../diagnostics/DiagnosticLogger.js";
@@ -32,7 +44,7 @@ import {
 } from "./SessionWorkingDirectories.js";
 import { confirmDraftReplacement, pickBranchEnd, pickBranchSummary } from "./tree/SessionTreePicker.js";
 import { normalizePiSlashPrompt } from "./normalizePiSlashPrompt.js";
-import { SessionRuntime } from "./SessionRuntime.js";
+import { SessionRuntime, type BotLaunchSpec } from "./SessionRuntime.js";
 import type { PersistedSessionRecord } from "./sessionTypes.js";
 
 export interface RegistryToast {
@@ -83,6 +95,10 @@ export class SessionRegistry implements vscode.Disposable {
   readonly #discoverWorkingDirectories: DiscoverSessionWorkingDirectories;
   readonly #sessionTreeArtifactPath: string | undefined;
   readonly #questionToolArtifactPath: string | undefined;
+  readonly #botMemoryArtifactPath: string | undefined;
+  readonly #botStore = new BotStore();
+  #bots: StoredBotRecord[] = [];
+  #botMemoryCounts = new Map<string, number>();
 
   #activeSessionId: string | null = null;
   #forkOperation: ForkOperation | null = null;
@@ -111,6 +127,9 @@ export class SessionRegistry implements vscode.Disposable {
     this.#questionToolArtifactPath = typeof context.asAbsolutePath === "function"
       ? context.asAbsolutePath("dist/pi-extensions/question-tool.js")
       : undefined;
+    this.#botMemoryArtifactPath = typeof context.asAbsolutePath === "function"
+      ? context.asAbsolutePath("dist/pi-extensions/bot-memory.js")
+      : undefined;
     this.#proxySecrets = new ProxySecretStore(context.secrets);
     const stored = this.#persistence.load();
     // Lazy restore: keep records only; SessionRuntime objects are created on demand.
@@ -118,6 +137,7 @@ export class SessionRegistry implements vscode.Disposable {
     this.#activeSessionId = stored.activeSessionId && this.#records.has(stored.activeSessionId)
       ? stored.activeSessionId
       : stored.sessions[0]?.id ?? null;
+    void this.refreshBots();
   }
 
   get activeSessionId(): string | null {
@@ -200,6 +220,7 @@ export class SessionRegistry implements vscode.Disposable {
           historyStatus: view.historyStatus,
           requiresUserInput: view.pendingExtensionUi.length > 0,
           ...(sessionFile ? { sessionFile } : {}),
+          ...(record.botId ? { botId: record.botId } : {}),
           updatedAt: record.updatedAt,
         };
       }
@@ -215,6 +236,7 @@ export class SessionRegistry implements vscode.Disposable {
         historyStatus: "deferred" as const,
         requiresUserInput: false,
         ...(record.sessionFile ? { sessionFile: record.sessionFile } : {}),
+        ...(record.botId ? { botId: record.botId } : {}),
         updatedAt: record.updatedAt,
       };
     });
@@ -222,13 +244,23 @@ export class SessionRegistry implements vscode.Disposable {
       name: item.name,
       path: item.uri.fsPath,
     }));
+    const bots = this.#bots.map((bot) => this.#botProfileView(bot));
+    const botOwnedFiles = new Set<string>();
+    for (const bot of this.#bots) {
+      if (bot.currentSessionFile) botOwnedFiles.add(normalizedPath(bot.currentSessionFile));
+      for (const part of bot.pastParts) botOwnedFiles.add(normalizedPath(part.path));
+    }
+    const catalogSessions = botOwnedFiles.size > 0
+      ? this.#catalogSessions.filter((item) => !botOwnedFiles.has(normalizedPath(item.path)))
+      : this.#catalogSessions;
     const piError = activeView?.status === "failed" ? activeView.error : undefined;
     return {
       workspaceName: folder?.name ?? "No workspace",
       workspacePath: folder?.uri.fsPath ?? "",
       workspaceFolders,
       sessions,
-      catalogSessions: this.#catalogSessions,
+      catalogSessions,
+      bots,
       welcomeSkills: this.#welcomeSkills,
       welcomeExtensions: this.#welcomeExtensions,
       activeSessionId: this.#activeSessionId,
@@ -236,6 +268,218 @@ export class SessionRegistry implements vscode.Disposable {
       piAvailable: !piError,
       ...(piError ? { piError } : {}),
     };
+  }
+
+  async refreshBots(): Promise<void> {
+    try {
+      const bots = await this.#botStore.list();
+      const counts = new Map<string, number>();
+      await Promise.all(
+        bots.map(async (bot) => {
+          const memories = await this.#botStore.readMemories(bot.id);
+          counts.set(bot.id, memories.length);
+        }),
+      );
+      this.#bots = bots;
+      this.#botMemoryCounts = counts;
+      this.#emitChange();
+    } catch (error) {
+      this.#logger.error("Failed to refresh persistent bots", error);
+    }
+  }
+
+  #botProfileView(bot: StoredBotRecord): BotProfileView {
+    const liveRecord = [...this.#records.values()].find((record) => record.botId === bot.id);
+    const liveRuntime = liveRecord ? this.#runtimes.get(liveRecord.id) : undefined;
+    return {
+      id: bot.id,
+      name: bot.name,
+      role: bot.role,
+      instructions: bot.instructions,
+      color: bot.color,
+      ...(bot.cwd ? { cwd: bot.cwd } : {}),
+      ...(bot.model ? { model: bot.model } : {}),
+      ...(bot.thinkingLevel ? { thinkingLevel: bot.thinkingLevel } : {}),
+      ...(liveRecord ? { currentSessionId: liveRecord.id } : {}),
+      ...(bot.currentSessionFile ? { currentSessionFile: bot.currentSessionFile } : {}),
+      pastParts: bot.pastParts,
+      memoryCount: this.#botMemoryCounts.get(bot.id) ?? 0,
+      ...(liveRuntime ? {
+        status: liveRuntime.view.status,
+        requiresUserInput: liveRuntime.view.pendingExtensionUi.length > 0,
+      } : {}),
+      updatedAt: liveRecord ? Math.max(bot.updatedAt, liveRecord.updatedAt) : bot.updatedAt,
+    };
+  }
+
+  async openBot(botId: string): Promise<string> {
+    this.#assertNoForkOperation();
+    const existing = [...this.#records.values()].find((record) => record.botId === botId);
+    if (existing) {
+      await this.activateSession(existing.id);
+      return existing.id;
+    }
+    const bot = await this.#botStore.get(botId);
+    if (!bot) throw new Error("Bot 不存在或已被删除。");
+
+    let cwd = bot.cwd;
+    if (cwd && !await pathIsDirectory(cwd)) {
+      this.#toastEmitter.fire({ level: "warning", message: `Bot 绑定的目录不存在（${cwd}），将使用当前工作区。` });
+      cwd = undefined;
+    }
+    cwd ??= activeWorkspaceFolder()?.uri.fsPath;
+    if (!cwd) throw new Error("请先打开一个工作区目录，或为该 Bot 绑定默认工作目录。");
+
+    let sessionFile = bot.currentSessionFile;
+    if (sessionFile) {
+      try {
+        await access(sessionFile);
+      } catch {
+        sessionFile = undefined;
+      }
+    }
+
+    await this.#discardActiveTemporarySession();
+    const id = randomUUID();
+    const record: PersistedSessionRecord = {
+      id,
+      title: bot.name,
+      cwd,
+      botId: bot.id,
+      ...(sessionFile ? { sessionFile } : {}),
+      updatedAt: Date.now(),
+    };
+    this.#records.set(id, record);
+    const runtime = this.#createRuntime(record);
+    this.#runtimes.set(id, runtime);
+    this.#activeSessionId = id;
+    await this.#persist();
+    this.#emitChange();
+    await this.#startRuntime(runtime, true, true);
+    return id;
+  }
+
+  async createBot(input: BotCreateInput): Promise<BotProfileView> {
+    const created = await this.#botStore.create(input);
+    await this.refreshBots();
+    try {
+      await this.openBot(created.id);
+    } catch (error) {
+      this.#logger.error(`Created bot ${created.id} but could not open immediately`, error);
+    }
+    const refreshed = this.#bots.find((bot) => bot.id === created.id) ?? created;
+    return this.#botProfileView(refreshed);
+  }
+
+  async updateBot(botId: string, patch: BotUpdateInput): Promise<BotDetailsView> {
+    const updated = await this.#botStore.update(botId, patch);
+    const liveRecord = [...this.#records.values()].find((record) => record.botId === botId);
+    if (liveRecord) {
+      liveRecord.title = updated.name;
+      this.#runtimes.get(liveRecord.id)?.setDisplayTitle(updated.name);
+      await this.#persist();
+      const liveRuntime = this.#runtimes.get(liveRecord.id);
+      if (liveRuntime && liveRuntime.view.status !== "stopped"
+        && (patch.instructions !== undefined || patch.role !== undefined || patch.model !== undefined || patch.thinkingLevel !== undefined || patch.cwd !== undefined)) {
+        this.#toastEmitter.fire({ level: "info", message: "Bot 资料已保存，重启会话或开启新段后生效。" });
+      }
+    }
+    await this.refreshBots();
+    return this.botDetails(botId);
+  }
+
+  async deleteBot(botId: string): Promise<void> {
+    const bot = await this.#botStore.get(botId);
+    if (!bot) return;
+    const confirmed = await vscode.window.showWarningMessage(
+      `确定删除 Bot「${bot.name}」吗？其档案与长期记忆将被移除。`,
+      { modal: true },
+      "删除 Bot",
+    );
+    if (confirmed !== "删除 Bot") return;
+    const liveRecord = [...this.#records.values()].find((record) => record.botId === botId);
+    if (liveRecord) {
+      const runtime = this.#runtimes.get(liveRecord.id);
+      if (runtime) await runtime.dispose();
+      this.#removeSession(liveRecord.id);
+      if (this.#activeSessionId === liveRecord.id) {
+        this.#activeSessionId = [...this.#records.keys()].at(-1) ?? null;
+      }
+      await this.#persist();
+    }
+    await this.#botStore.delete(botId);
+    await this.refreshBots();
+  }
+
+  async startNewBotPart(botId: string): Promise<void> {
+    this.#assertNoForkOperation();
+    const bot = await this.#botStore.get(botId);
+    if (!bot) throw new Error("Bot 不存在。");
+    const liveRecord = [...this.#records.values()].find((record) => record.botId === botId);
+    const liveRuntime = liveRecord ? this.#runtimes.get(liveRecord.id) : undefined;
+    if (liveRuntime?.view.isStreaming) {
+      throw new Error("请先停止当前回复，再开启新段。");
+    }
+    const currentFile = liveRuntime?.view.sessionFile ?? liveRecord?.sessionFile ?? bot.currentSessionFile;
+    if (currentFile) {
+      await this.#botStore.setCurrentSession(botId, currentFile);
+    }
+    if (liveRecord) {
+      if (liveRuntime) await liveRuntime.dispose();
+      this.#removeSession(liveRecord.id);
+      if (this.#activeSessionId === liveRecord.id) this.#activeSessionId = null;
+      await this.#persist();
+    }
+    const partTitle = `${bot.name} · ${new Date().toLocaleString()}`;
+    await this.#botStore.archiveCurrentPart(botId, partTitle);
+    await this.refreshBots();
+    await this.openBot(botId);
+    this.#toastEmitter.fire({ level: "info", message: `「${bot.name}」已开启新段，长期记忆已保留。` });
+  }
+
+  async openBotPastPart(botId: string, path: string): Promise<string> {
+    const bot = await this.#botStore.get(botId);
+    if (!bot || !bot.pastParts.some((part) => samePath(part.path, path))) {
+      throw new Error("未找到该 Bot 的历史片段。");
+    }
+    return this.openCatalogSessionByPath(path);
+  }
+
+  async botDetails(botId: string): Promise<BotDetailsView> {
+    const bot = await this.#botStore.get(botId);
+    if (!bot) throw new Error("Bot 不存在。");
+    const memories = await this.#botStore.readMemories(botId);
+    this.#botMemoryCounts.set(botId, memories.length);
+    return {
+      bot: this.#botProfileView(bot),
+      memories,
+      memoryFilePath: this.#botStore.memoryFilePath(botId),
+    };
+  }
+
+  async addBotMemory(botId: string, text: string): Promise<BotDetailsView> {
+    await this.#botStore.addMemory(botId, text);
+    await this.refreshBots();
+    return this.botDetails(botId);
+  }
+
+  async editBotMemory(botId: string, memoryId: string, text: string): Promise<BotDetailsView> {
+    await this.#botStore.editMemory(botId, memoryId, text);
+    await this.refreshBots();
+    return this.botDetails(botId);
+  }
+
+  async deleteBotMemory(botId: string, memoryId: string): Promise<BotDetailsView> {
+    await this.#botStore.deleteMemory(botId, memoryId);
+    await this.refreshBots();
+    return this.botDetails(botId);
+  }
+
+  async openBotMemoryFile(botId: string): Promise<void> {
+    const bot = await this.#botStore.get(botId);
+    if (!bot) throw new Error("Bot 不存在。");
+    const filePath = this.#botStore.memoryFilePath(botId);
+    await vscode.window.showTextDocument(vscode.Uri.file(filePath), { preview: false });
   }
 
   #catalogSessions: CatalogSessionSummaryView[] = [];
@@ -1023,6 +1267,7 @@ export class SessionRegistry implements vscode.Disposable {
   }
 
   #createRuntime(record: PersistedSessionRecord, customArguments?: readonly string[]): SessionRuntime {
+    const botSpec = record.botId ? this.#botLaunchSpec(record.botId) : undefined;
     return new SessionRuntime(
       record.id,
       record.cwd,
@@ -1040,7 +1285,36 @@ export class SessionRegistry implements vscode.Disposable {
       this.#questionToolArtifactPath,
       record.ephemeral === true,
       customArguments,
+      botSpec,
     );
+  }
+
+  #botLaunchSpec(botId: string): BotLaunchSpec {
+    return {
+      botId,
+      prepareLaunch: async () => {
+        const bot = await this.#botStore.get(botId);
+        if (!bot) return { args: [], env: {} };
+        const memories = await this.#botStore.readMemories(botId);
+        this.#botMemoryCounts.set(botId, memories.length);
+        const args: string[] = ["--append-system-prompt", buildBotSystemPrompt(bot, memories)];
+        if (bot.model) args.push("--model", bot.model);
+        if (bot.thinkingLevel) args.push("--thinking", bot.thinkingLevel);
+        if (this.#botMemoryArtifactPath) {
+          try {
+            await access(this.#botMemoryArtifactPath);
+            args.push("-e", this.#botMemoryArtifactPath);
+          } catch { /* bundled extension absent in unit test environment */ }
+        }
+        return {
+          args,
+          env: {
+            [BOT_MEMORY_FILE_ENV]: this.#botStore.memoryFilePath(botId),
+            [BOT_NAME_ENV]: bot.name,
+          },
+        };
+      },
+    };
   }
 
   async #startRuntime(runtime: SessionRuntime, workingDirectoryValidated = false, loadLargeHistory = false): Promise<void> {
@@ -1236,6 +1510,7 @@ export class SessionRegistry implements vscode.Disposable {
   }
 
   #handleRuntimeChange(runtime: SessionRuntime): void {
+    if (this.#disposed) return;
     this.#lastActiveAt.set(runtime.id, Date.now());
     const view = runtime.view;
     const previous = this.#records.get(runtime.id);
@@ -1268,9 +1543,18 @@ export class SessionRegistry implements vscode.Disposable {
         cwd: view.cwd,
         ...(previous.ephemeral ? { ephemeral: true } : {}),
         ...(sessionFile && !previous.ephemeral ? { sessionFile } : {}),
+        ...(previous.botId ? { botId: previous.botId } : {}),
         updatedAt: Date.now(),
       });
       void this.#persist();
+      if (previous.botId) {
+        const botId = previous.botId;
+        if (sessionFile && sessionFile !== previous.sessionFile) {
+          void this.#botStore.setCurrentSession(botId, sessionFile).then(() => this.refreshBots()).catch(() => undefined);
+        } else if (runSettled) {
+          void this.#botStore.touch(botId).then(() => this.refreshBots()).catch(() => undefined);
+        }
+      }
     }
     if (runtime.id === this.#activeSessionId && this.#sessionRunningContext !== view.isStreaming) {
       this.#sessionRunningContext = view.isStreaming;
@@ -1316,7 +1600,7 @@ export class SessionRegistry implements vscode.Disposable {
   /** Force a welcome/history list refresh (e.g. when the Pi webview becomes visible). */
   async forceCatalogRefresh(): Promise<void> {
     this.#catalogRefreshInFlight = false;
-    await this.refreshCatalogSessions();
+    await Promise.all([this.refreshCatalogSessions(), this.refreshBots()]);
   }
 
   #persist(): Thenable<void> {
