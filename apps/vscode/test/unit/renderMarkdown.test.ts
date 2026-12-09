@@ -27,6 +27,27 @@ describe("renderMarkdownHtml", () => {
     expect(block).toContain("katex");
   });
 
+  it("preserves KaTeX SVG glyphs for sqrt and other stretchy notations while blocking raw SVG", () => {
+    const inlineRoot = document.createElement("div");
+    inlineRoot.innerHTML = renderMarkdownHtml("$\\sqrt{a}$ and $\\widehat{abc}$ and $\\cancel{x}$");
+    const svgs = [...inlineRoot.querySelectorAll(".katex svg")];
+    expect(svgs.length).toBeGreaterThanOrEqual(3);
+    expect(svgs[0]?.getAttribute("viewBox")).toBeTruthy();
+    expect(svgs[0]?.getAttribute("preserveAspectRatio")).toBeTruthy();
+    expect(inlineRoot.querySelector(".katex svg path[d]")).not.toBeNull();
+    expect(inlineRoot.querySelector(".katex svg line")).not.toBeNull();
+
+    const blockRoot = document.createElement("div");
+    blockRoot.innerHTML = renderMarkdownHtml("$$\\sigma_y(\\tau) = \\frac{\\Delta\\Phi}{2\\pi\\nu_0 T_R} \\sqrt{\\frac{T}{\\tau}}$$");
+    expect(blockRoot.querySelector(".katex svg path[d]")).not.toBeNull();
+
+    const rawSvg = renderMarkdownHtml('<svg onload="alert(1)"><use href="https://evil.example/x.svg#a"/></svg>');
+    const rawRoot = document.createElement("div");
+    rawRoot.innerHTML = rawSvg;
+    expect(rawRoot.querySelector("svg")).toBeNull();
+    expect(rawRoot.querySelector("[onload]")).toBeNull();
+  });
+
   it("still highlights fenced code and ignores raw html", () => {
     const html = renderMarkdownHtml("```js\nconst x = 1\n```\n\n<script>alert(1)</script>");
     expect(html).toContain("hljs");

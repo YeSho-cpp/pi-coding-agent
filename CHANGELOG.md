@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.40] - 2026-12-09
+
+### Fixed
+
+- **KaTeX stretchy math symbols (`\sqrt`, `\widehat`, `\overrightarrow`, `\underbrace`, `\cancel`, …) now render.** `renderMarkdownHtml` sanitized Markdown with DOMPurify's `html`-only profile, which stripped the inline `<svg><path>` / `<line>` glyphs KaTeX uses for square roots and other extensible notations in both user prompts and assistant replies (fixes #1). DOMPurify now allows the `svg` profile while forbidding `foreignObject`, external references (`use`, `image`, `feImage`), and SMIL animation tags; raw user HTML remains escaped by `markdown-it`.
+
 ## [1.1.39] - 2026-12-09
 
 ### Added

@@ -336,7 +336,10 @@ applyFileLinkPlugin(markdown);
 
 export function renderMarkdownHtml(content: string): string {
   return DOMPurify.sanitize(markdown.render(content), {
-    USE_PROFILES: { html: true },
+    // KaTeX draws stretchy notations (\sqrt, \widehat, \overrightarrow, \underbrace, \cancel, ...)
+    // with inline <svg><path>/<line> glyphs; raw user HTML stays escaped by markdown-it (`html: false`).
+    USE_PROFILES: { html: true, svg: true },
+    FORBID_TAGS: ["foreignobject", "use", "image", "animate", "animatetransform", "animatemotion", "set", "feimage"],
     ADD_ATTR: [
       "target",
       "rel",
