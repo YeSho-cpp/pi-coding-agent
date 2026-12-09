@@ -1,79 +1,207 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" width="960" height="344" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#64748b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#005fb8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#0066cc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="ar-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#6e7781" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
 
-  <rect width="960" height="344" rx="14" fill="#f8fafc" stroke="#dbe3ee" stroke-width="1"/>
-  <text x="32" y="34" font-size="11" font-weight="600" letter-spacing="1.2" fill="#64748b">ARCHITECTURE · EXTENSION HOST ↔ LOCAL PI CLI</text>
+  <!-- Outer canvas -->
+  <rect width="980" height="540" rx="14" fill="#eef1f5"/>
 
-  <!-- Column 1: VS Code Webview -->
-  <rect x="32" y="54" width="244" height="258" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <rect x="44" y="66" width="84" height="20" rx="10" fill="#e6f0ff" stroke="#9ec2f7" stroke-width="0.7"/>
-  <text x="86" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#0b57d0">WEBVIEW UI</text>
-  <text x="44" y="106" font-size="14" font-weight="600" fill="#0f172a">VS Code Sidebar &amp; Tab</text>
-  <text x="44" y="123" font-size="11" fill="#64748b">Svelte 5 · Native VS Code Theme</text>
+  <!-- VS Code Window Shell (Light+) -->
+  <rect x="20" y="18" width="940" height="398" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
 
-  <rect x="44" y="138" width="220" height="44" rx="7" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
-  <text x="56" y="156" font-size="12" font-weight="500" fill="#1e293b">Left Project Sidebar &amp; Bots</text>
-  <text x="56" y="172" font-size="10.5" fill="#64748b">Search · Groups · Dock / Drawer</text>
+  <!-- Title Bar -->
+  <path d="M20 28 Q20 18 30 18 L950 18 Q960 18 960 28 L960 46 L20 46 Z" fill="#f3f3f3"/>
+  <line x1="20" y1="46" x2="960" y2="46" stroke="#e2e5e9" stroke-width="1"/>
+  <circle cx="38" cy="32" r="5" fill="#ff5f57"/>
+  <circle cx="55" cy="32" r="5" fill="#febc2e"/>
+  <circle cx="72" cy="32" r="5" fill="#28c840"/>
+  <rect x="330" y="23" width="320" height="18" rx="5" fill="#e8eaed" stroke="#d4d8dd" stroke-width="0.8"/>
+  <text x="490" y="35" text-anchor="middle" font-size="10" fill="#57606a">ml-runtime — Visual Studio Code</text>
 
-  <rect x="44" y="190" width="220" height="44" rx="7" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
-  <text x="56" y="208" font-size="12" font-weight="500" fill="#1e293b">Rich Conversation Surface</text>
-  <text x="56" y="224" font-size="10.5" fill="#64748b">Diff Cards · Mermaid/SVG · File Chips</text>
+  <!-- Editor Tabs -->
+  <rect x="21" y="47" width="378" height="28" fill="#f3f3f3"/>
+  <rect x="21" y="47" width="136" height="28" fill="#ffffff"/>
+  <rect x="21" y="47" width="136" height="2" fill="#005fb8"/>
+  <text x="34" y="65" font-size="11" fill="#1f2328">scheduler.ts</text>
+  <text x="142" y="65" font-size="10" fill="#6e7781">×</text>
+  <text x="172" y="65" font-size="11" fill="#6e7781">staging.ts</text>
+  <text x="252" y="65" font-size="11" fill="#6e7781">dispatch.test.ts</text>
+  <line x1="21" y1="75" x2="399" y2="75" stroke="#e5e7eb" stroke-width="1"/>
 
-  <rect x="44" y="242" width="220" height="54" rx="7" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
-  <text x="56" y="262" font-size="12" font-weight="500" fill="#1e293b">Smart Composer</text>
-  <text x="56" y="279" font-size="10.5" fill="#64748b">@files · /commands · ! / !! shell</text>
+  <!-- Editor Breadcrumb -->
+  <text x="34" y="90" font-size="9.5" fill="#6e7781">src › runtime › scheduler.ts › computeArenaBytes</text>
 
-  <!-- Column 2: Extension Host -->
-  <rect x="356" y="54" width="248" height="258" rx="10" fill="#ffffff" stroke="#b9dfd0" stroke-width="1"/>
-  <rect x="368" y="66" width="110" height="20" rx="10" fill="#e6f7ef" stroke="#8ad3b6" stroke-width="0.7"/>
-  <text x="423" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">EXTENSION HOST</text>
-  <text x="368" y="106" font-size="14" font-weight="600" fill="#0f172a">Orchestration &amp; IDE Bridge</text>
-  <text x="368" y="123" font-size="11" fill="#5b7a74">TypeScript · Bridge v3.2 Deltas</text>
+  <!-- Code lines (VS Code Light+ palette) -->
+  <g font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">
+    <text x="32" y="112" fill="#8c959f">44</text>
+    <text x="54" y="112"><tspan fill="#af00db">export</tspan> <tspan fill="#0000ff">function</tspan> <tspan fill="#795e26">computeArenaBytes</tspan><tspan fill="#1f2328">(cfg: </tspan><tspan fill="#267f99">Config</tspan><tspan fill="#1f2328">) {</tspan></text>
 
-  <rect x="368" y="138" width="224" height="44" rx="7" fill="#f5fbf8" stroke="#d5eee4" stroke-width="0.8"/>
-  <text x="380" y="156" font-size="12" font-weight="500" fill="#134e4a">SessionRegistry &amp; BotStore</text>
-  <text x="380" y="172" font-size="10.5" fill="#52756f">Multi-root · Worktrees · Idle Reaper</text>
+    <text x="32" y="130" fill="#8c959f">45</text>
+    <text x="66" y="130"><tspan fill="#0000ff">const</tspan> <tspan fill="#001080">perOp</tspan><tspan fill="#1f2328"> = cfg.</tspan><tspan fill="#001080">world</tspan><tspan fill="#1f2328"> * cfg.</tspan><tspan fill="#001080">M</tspan><tspan fill="#1f2328"> * cfg.</tspan><tspan fill="#001080">hidden</tspan><tspan fill="#1f2328"> * </tspan><tspan fill="#098658">2</tspan><tspan fill="#1f2328">;</tspan></text>
 
-  <rect x="368" y="190" width="224" height="44" rx="7" fill="#f5fbf8" stroke="#d5eee4" stroke-width="0.8"/>
-  <text x="380" y="208" font-size="12" font-weight="500" fill="#134e4a">Editor &amp; Workspace Resolvers</text>
-  <text x="380" y="224" font-size="10.5" fill="#52756f">Cross-repo Chips · ~/ · Diff Base</text>
+    <rect x="48" y="138" width="344" height="36" rx="2" fill="#add6ff" fill-opacity="0.6"/>
+    <text x="32" y="151" fill="#1f2328">46</text>
+    <text x="66" y="151"><tspan fill="#0000ff">const</tspan> <tspan fill="#001080">safety</tspan><tspan fill="#1f2328"> = </tspan><tspan fill="#098658">2</tspan><tspan fill="#1f2328">; </tspan><tspan fill="#008000">// double-buffer reserve</tspan></text>
 
-  <rect x="368" y="242" width="224" height="54" rx="7" fill="#f5fbf8" stroke="#d5eee4" stroke-width="0.8"/>
-  <text x="380" y="262" font-size="12" font-weight="500" fill="#134e4a">Bundled Pi Extensions</text>
-  <text x="380" y="279" font-size="9.8" fill="#52756f">session-tree · question-tool · bot-memory</text>
+    <text x="32" y="169" fill="#1f2328">47</text>
+    <text x="66" y="169"><tspan fill="#af00db">return</tspan><tspan fill="#1f2328"> cfg.</tspan><tspan fill="#001080">backends</tspan><tspan fill="#1f2328"> * safety * (perOp + </tspan><tspan fill="#098658">16_MB</tspan><tspan fill="#1f2328">);</tspan></text>
 
-  <!-- Column 3: Local Pi CLI + Disk -->
-  <rect x="684" y="54" width="244" height="150" rx="10" fill="#fffcf5" stroke="#ead6b0" stroke-width="1"/>
-  <rect x="696" y="66" width="96" height="20" rx="10" fill="#fef3c7" stroke="#f2c972" stroke-width="0.7"/>
-  <text x="744" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#9a5b13">LOCAL PI CLI</text>
-  <text x="696" y="106" font-size="14" font-weight="600" fill="#3f270d">pi --mode rpc</text>
-  <text x="696" y="124" font-size="11" fill="#7c5b34">Your installed Pi runtime</text>
-  <text x="696" y="148" font-size="11" fill="#573d1e">• Agent loop, bash/read/edit/write</text>
-  <text x="696" y="166" font-size="11" fill="#573d1e">• MCP servers, skills &amp; models</text>
-  <text x="696" y="184" font-size="11" fill="#573d1e">• Steer / follow-up / tree fork</text>
+    <text x="32" y="187" fill="#8c959f">48</text>
+    <text x="54" y="187" fill="#1f2328">}</text>
 
-  <rect x="684" y="220" width="244" height="92" rx="10" fill="#f8f6ff" stroke="#d9d1f2" stroke-width="1"/>
-  <text x="698" y="244" font-size="12.5" font-weight="600" fill="#3b2c70">~/.pi/agent/  (Shared Store)</text>
-  <text x="698" y="264" font-size="11" fill="#5c4f8a">sessions/ · models.json · mcp.json</text>
-  <text x="698" y="282" font-size="11" fill="#5c4f8a">bots/&lt;id&gt;/profile.json &amp; memory.md</text>
-  <text x="698" y="299" font-size="10" fill="#7c70a8">Same data as terminal pi — zero lock-in</text>
+    <text x="32" y="210" fill="#8c959f">50</text>
+    <text x="54" y="210" fill="#008000">// Attach selection → Pi context chip (Esc to detach)</text>
+    <text x="32" y="228" fill="#8c959f">51</text>
+    <text x="54" y="228"><tspan fill="#af00db">export</tspan> <tspan fill="#0000ff">const</tspan> <tspan fill="#0070c1">DEFAULT_RESERVE</tspan><tspan fill="#1f2328"> = </tspan><tspan fill="#098658">512</tspan><tspan fill="#1f2328"> * </tspan><tspan fill="#098658">1024</tspan><tspan fill="#1f2328"> * </tspan><tspan fill="#098658">1024</tspan><tspan fill="#1f2328">;</tspan></text>
+  </g>
 
-  <!-- Connectors -->
-  <line x1="278" y1="164" x2="352" y2="164" stroke="#0066cc" stroke-width="1.5" marker-start="url(#arrow-accent)" marker-end="url(#arrow-accent)"/>
-  <text x="316" y="151" text-anchor="middle" font-size="10" fill="#0b57d0">postMessage</text>
-  <text x="316" y="181" text-anchor="middle" font-size="9.5" fill="#64748b">turn patches</text>
+  <!-- Terminal -->
+  <line x1="21" y1="262" x2="399" y2="262" stroke="#e2e5e9" stroke-width="1"/>
+  <rect x="21" y="263" width="378" height="24" fill="#f8f9fa"/>
+  <text x="34" y="279" font-size="10" fill="#6e7781">PROBLEMS</text>
+  <text x="98" y="279" font-size="10" fill="#6e7781">OUTPUT</text>
+  <text x="150" y="279" font-size="10" font-weight="600" fill="#1f2328">TERMINAL</text>
+  <line x1="150" y1="286" x2="202" y2="286" stroke="#005fb8" stroke-width="1.5"/>
+  <text x="308" y="279" font-size="9.5" fill="#6e7781">zsh · ml-runtime</text>
 
-  <line x1="606" y1="128" x2="680" y2="128" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <text x="644" y="115" text-anchor="middle" font-size="10" fill="#475569">JSONL RPC</text>
-  <text x="644" y="145" text-anchor="middle" font-size="9.5" fill="#64748b">stdin / stdout</text>
+  <g font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10">
+    <text x="32" y="308"><tspan fill="#1a7f37">➜</tspan> <tspan fill="#005fb8">ml-runtime</tspan> <tspan fill="#6e7781">(main)</tspan> <tspan fill="#1f2328">pnpm vitest run test/staging.test.ts</tspan></text>
+    <text x="32" y="326" fill="#1a7f37">✓ test/staging.test.ts (18 tests) 42ms</text>
+    <text x="32" y="344" fill="#57606a">  Test Files  1 passed (1) · Tests 18 passed (18)</text>
+    <text x="32" y="366"><tspan fill="#1a7f37">➜</tspan> <tspan fill="#005fb8">ml-runtime</tspan> <tspan fill="#6e7781">(main)</tspan> <tspan fill="#1f2328">pi --version</tspan>  <tspan fill="#008000"># 1.7.0</tspan></text>
+  </g>
 
-  <line x1="606" y1="266" x2="680" y2="266" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-  <line x1="806" y1="205" x2="806" y2="217" stroke="#64748b" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="400" y1="46" x2="400" y2="394" stroke="#e2e5e9" stroke-width="1"/>
+
+  <!-- RIGHT PANEL: Pi Coding Agent -->
+  <rect x="401" y="47" width="517" height="24" fill="#f3f3f3"/>
+  <text x="413" y="63" font-size="10" font-weight="600" letter-spacing="0.8" fill="#57606a">PI</text>
+  <line x1="401" y1="71" x2="918" y2="71" stroke="#e2e5e9" stroke-width="1"/>
+
+  <!-- Pi Left Column -->
+  <rect x="401" y="72" width="152" height="322" fill="#f6f7f9"/>
+  <line x1="553" y1="72" x2="553" y2="394" stroke="#e2e5e9" stroke-width="1"/>
+
+  <rect x="409" y="80" width="136" height="22" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="420" y="94" font-size="9.5" fill="#6e7781">Search sessions...</text>
+
+  <text x="413" y="118" font-size="10" font-weight="600" fill="#1f2328">Bots  ⌄</text>
+  <text x="536" y="118" font-size="11" fill="#6e7781">+</text>
+  <circle cx="420" cy="133" r="6.5" fill="#2563eb"/>
+  <text x="420" y="136.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">C</text>
+  <text x="432" y="136.5" font-size="10" fill="#1f2328">Code Reviewer</text>
+  <circle cx="420" cy="153" r="6.5" fill="#10b981"/>
+  <text x="420" y="156.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">I</text>
+  <text x="432" y="156.5" font-size="10" fill="#4b5563">Incident Triage</text>
+  <circle cx="527" cy="153" r="2.5" fill="#005fb8"/>
+  <line x1="409" y1="168" x2="545" y2="168" stroke="#e2e5e9" stroke-width="1"/>
+
+  <text x="413" y="185" font-size="10" font-weight="600" fill="#1f2328">ml-runtime  ⌄</text>
+  <text x="536" y="185" font-size="11" fill="#6e7781">+</text>
+  <rect x="407" y="193" width="140" height="22" rx="4" fill="#0060c0"/>
+  <text x="415" y="207" font-size="9.5" font-weight="500" fill="#ffffff">Fix staging arena size</text>
+  <text x="530" y="207" font-size="8.5" fill="#dbeafe">2m</text>
+
+  <text x="415" y="228" font-size="9.5" fill="#57606a">Profile ring buffer</text>
+  <text x="530" y="228" font-size="8.5" fill="#8c959f">3h</text>
+  <text x="415" y="248" font-size="9.5" fill="#57606a">Worker shutdown race</text>
+  <text x="530" y="248" font-size="8.5" fill="#8c959f">2d</text>
+
+  <text x="413" y="274" font-size="10" fill="#57606a">api-gateway  ›</text>
+  <text x="536" y="274" font-size="11" fill="#6e7781">+</text>
+  <text x="413" y="294" font-size="10" fill="#57606a">web-studio  ›</text>
+  <text x="536" y="294" font-size="11" fill="#6e7781">+</text>
+  <text x="413" y="314" font-size="10" fill="#57606a">docs  ›</text>
+  <text x="536" y="314" font-size="11" fill="#6e7781">+</text>
+
+  <line x1="401" y1="368" x2="553" y2="368" stroke="#e2e5e9" stroke-width="1"/>
+  <text x="415" y="384" font-size="9.5" fill="#6e7781">More history sessions…</text>
+
+  <!-- Pi Right Column -->
+  <rect x="554" y="72" width="364" height="322" fill="#ffffff"/>
+  <rect x="554" y="72" width="364" height="28" fill="#f8f9fa"/>
+  <line x1="554" y1="100" x2="918" y2="100" stroke="#e2e5e9" stroke-width="1"/>
+  <rect x="562" y="78" width="16" height="16" rx="3" fill="#e8eaed" stroke="#d0d7de" stroke-width="0.7"/>
+  <rect x="565" y="81" width="3.5" height="10" rx="0.8" fill="#333"/>
+  <rect x="570" y="81" width="5.5" height="10" rx="0.8" fill="none" stroke="#6e7781" stroke-width="0.8"/>
+  <circle cx="589" cy="86" r="3.5" fill="#1a7f37"/>
+  <text x="598" y="89.5" font-size="10.5" font-weight="600" fill="#1f2328">Fix staging arena size</text>
+  <text x="720" y="89.5" font-size="9.5" fill="#6e7781">· ready</text>
+  <text x="866" y="89.5" font-size="11" fill="#6e7781">+  ☰  ···</text>
+
+  <!-- User bubble -->
+  <rect x="650" y="112" width="254" height="28" rx="7" fill="#e8f1fc" stroke="#b6d4f8" stroke-width="0.8"/>
+  <text x="662" y="130" font-size="10" fill="#1f2328">Fix duplicate safety factor in scheduler.ts</text>
+
+  <text x="568" y="156" font-size="9.5" fill="#6e7781">Completed · 2 steps · 1 changed file (+4 -2)</text>
+  <text x="568" y="176" font-size="10.5" fill="#1f2328">Updated safety factor in</text>
+  <rect x="691" y="164" width="96" height="18" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.8"/>
+  <text x="739" y="176.5" text-anchor="middle" font-family="SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#005fb8">scheduler.ts:46</text>
+
+  <!-- Code block -->
+  <rect x="568" y="190" width="336" height="84" rx="6" fill="#f6f8fa" stroke="#d8dee4" stroke-width="0.8"/>
+  <text x="578" y="204" font-family="SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#6e7781">text</text>
+  <line x1="568" y1="210" x2="904" y2="210" stroke="#e5e7eb" stroke-width="0.8"/>
+  <g font-family="SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#1f2328">
+    <text x="578" y="229">arena = backends * 2 * (perOp + 16 MB) + 512 MB</text>
+    <text x="578" y="245" fill="#6e7781">        └──────┘   │    └───┘   └───┘    └────┘</text>
+    <text x="578" y="261" fill="#005fb8">         per op  safety  bf16    meta   reserve</text>
+  </g>
+
+  <!-- Composer -->
+  <rect x="568" y="304" width="336" height="76" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="1"/>
+  <rect x="578" y="313" width="112" height="18" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.8"/>
+  <text x="634" y="325.5" text-anchor="middle" font-size="9.5" fill="#005fb8">scheduler.ts:46-47 ×</text>
+  <text x="578" y="348" font-size="10" fill="#8c959f">@files · /commands · ! shell · !! shell</text>
+  <text x="578" y="370" font-size="9.5" fill="#333333">+   Claude Opus 4.6 ⌄</text>
+  <text x="814" y="370" font-size="9.5" fill="#6e7781">High ⌄</text>
+  <circle cx="889" cy="366" r="9" fill="#005fb8"/>
+  <text x="889" y="369.5" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">↑</text>
+
+  <!-- RIGHT ACTIVITY BAR -->
+  <rect x="918" y="47" width="41" height="347" fill="#f3f3f3"/>
+  <line x1="918" y1="47" x2="918" y2="394" stroke="#e2e5e9" stroke-width="1"/>
+  <rect x="931" y="64" width="15" height="15" rx="2" fill="none" stroke="#6e7781" stroke-width="1.2"/>
+  <circle cx="938.5" cy="102" r="6.5" fill="none" stroke="#6e7781" stroke-width="1.2"/>
+  <path d="M934 134 L943 134 M934 139 L943 139 M934 144 L940 144" stroke="#6e7781" stroke-width="1.3"/>
+  <rect x="920" y="164" width="38" height="34" rx="4" fill="#e4e8ee"/>
+  <rect x="956" y="164" width="3" height="34" fill="#005fb8"/>
+  <text x="939" y="187" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Pi</text>
+  <rect x="931" y="218" width="15" height="15" rx="3" fill="none" stroke="#6e7781" stroke-width="1.2"/>
+  <circle cx="938.5" cy="256" r="6.5" fill="none" stroke="#6e7781" stroke-width="1.2"/>
+
+  <!-- Status Bar -->
+  <path d="M20 394 L960 394 L960 406 Q960 416 950 416 L30 416 Q20 416 20 406 Z" fill="#005fb8"/>
+  <text x="34" y="408.5" font-size="10" fill="#ffffff">main  ·  0 errors</text>
+  <text x="720" y="408.5" font-size="10" fill="#ffffff">Pi 1.7.0  ·  Context 17%  ·  UTF-8</text>
+
+  <!-- BOTTOM RUNTIME STRIP -->
+  <line x1="780" y1="416" x2="780" y2="444" stroke="#005fb8" stroke-width="1.5" marker-start="url(#ar-blue)" marker-end="url(#ar-blue)"/>
+  <text x="792" y="434" font-size="9.5" fill="#005fb8">Bridge v3.2 (turn patches)</text>
+
+  <rect x="20" y="448" width="290" height="74" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="32" y="458" width="98" height="16" rx="8" fill="#e6f7ef"/>
+  <text x="81" y="469.5" text-anchor="middle" font-size="9" font-weight="600" fill="#0f766e">~/.pi/agent/</text>
+  <text x="32" y="492" font-size="11.5" font-weight="600" fill="#1f2328">Shared Store (Zero Lock-In)</text>
+  <text x="32" y="509" font-size="10" fill="#57606a">sessions/ · models.json · mcp.json · bots/</text>
+
+  <rect x="355" y="448" width="270" height="74" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="367" y="458" width="84" height="16" rx="8" fill="#fef3c7"/>
+  <text x="409" y="469.5" text-anchor="middle" font-size="9" font-weight="600" fill="#9a5b13">LOCAL PI CLI</text>
+  <text x="367" y="492" font-size="11.5" font-weight="600" fill="#1f2328">pi --mode rpc (JSONL)</text>
+  <text x="367" y="509" font-size="10" fill="#57606a">Bundled: session-tree · question · bot-memory</text>
+
+  <rect x="670" y="448" width="290" height="74" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="682" y="458" width="96" height="16" rx="8" fill="#e6f0ff"/>
+  <text x="730" y="469.5" text-anchor="middle" font-size="9" font-weight="600" fill="#005fb8">EXTENSION HOST</text>
+  <text x="682" y="492" font-size="11.5" font-weight="600" fill="#1f2328">SessionRegistry · BotStore</text>
+  <text x="682" y="509" font-size="10" fill="#57606a">Multi-root · Worktrees · Cross-repo Chips</text>
+
+  <line x1="312" y1="485" x2="351" y2="485" stroke="#6e7781" stroke-width="1.4" marker-start="url(#ar-muted)" marker-end="url(#ar-muted)"/>
+  <line x1="627" y1="485" x2="666" y2="485" stroke="#6e7781" stroke-width="1.4" marker-start="url(#ar-muted)" marker-end="url(#ar-muted)"/>
 </svg>
