@@ -268,8 +268,9 @@ body.vscode-light {
   font-size: inherit;
   white-space: pre;
 }
-.markdown-body pre.wrap .code-scroll {
-  overflow-x: hidden;
+.markdown-body pre.wrap .code-scroll { overflow-x: hidden; }
+/* On code itself: `pre code` sets white-space: pre, which beats anything inherited from .code-scroll. */
+.markdown-body pre.wrap code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

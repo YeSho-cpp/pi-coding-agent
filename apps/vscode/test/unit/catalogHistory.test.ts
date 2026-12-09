@@ -48,7 +48,7 @@ const { workspacePiSessionRoots } = await import("../../src/extension/sessions/c
 
 const BASE = 1_700_000_000;
 const HOUR = 3_600;
-const LIST_CAP = 30;
+const LIST_CAP = 80;
 
 interface SavedSession {
   title: string;
@@ -119,38 +119,38 @@ async function welcomeHistory(...folders: string[]): Promise<string[]> {
 
 describe("the welcome page's history of a busy project", () => {
   it("shows the newest sessions when the project has more than the list can hold", async () => {
-    const folder = await project("busy", sessionsInOrder("Session", 45));
+    const folder = await project("busy", sessionsInOrder("Session", 95));
 
     const titles = await welcomeHistory(folder);
 
     expect(titles).toHaveLength(LIST_CAP);
-    expect(titles[0]).toBe("Session 45");
+    expect(titles[0]).toBe("Session 95");
     expect(titles.at(-1)).toBe("Session 16");
     expect(titles).not.toContain("Session 1");
     expect(titles).not.toContain("Session 15");
   });
 
   it("keeps a long-running old session near the top, because it was written to most recently", async () => {
-    const sessions = sessionsInOrder("Session", 40);
-    sessions[0] = { ...sessions[0]!, modifiedAt: BASE + 100 * HOUR };
+    const sessions = sessionsInOrder("Session", 90);
+    sessions[0] = { ...sessions[0]!, modifiedAt: BASE + 200 * HOUR };
 
     const titles = await welcomeHistory(await project("resumed", sessions));
 
     expect(titles[0]).toBe("Session 1");
     expect(titles).toHaveLength(LIST_CAP);
-    expect(titles).toContain("Session 40");
+    expect(titles).toContain("Session 90");
   });
 
   it("fills the list from the newest sessions of every open folder, not folder by folder", async () => {
-    const older = await project("older", sessionsInOrder("Older", 20, BASE));
-    const newer = await project("newer", sessionsInOrder("Newer", 20, BASE + 500 * HOUR));
+    const older = await project("older", sessionsInOrder("Older", 50, BASE));
+    const newer = await project("newer", sessionsInOrder("Newer", 50, BASE + 500 * HOUR));
 
     const titles = await welcomeHistory(older, newer);
 
     expect(titles).toHaveLength(LIST_CAP);
-    for (let index = 1; index <= 20; index += 1) expect(titles).toContain(`Newer ${index}`);
+    for (let index = 1; index <= 50; index += 1) expect(titles).toContain(`Newer ${index}`);
     expect(titles.filter((title) => title.startsWith("Older"))).toEqual(
-      Array.from({ length: 10 }, (_, index) => `Older ${20 - index}`),
+      Array.from({ length: 30 }, (_, index) => `Older ${50 - index}`),
     );
   });
 });
@@ -166,7 +166,7 @@ describe("the welcome page's history of a small project", () => {
     const titles = await welcomeHistory(await project("exact", sessionsInOrder("Session", LIST_CAP)));
 
     expect(titles).toHaveLength(LIST_CAP);
-    expect(titles[0]).toBe("Session 30");
+    expect(titles[0]).toBe(`Session ${LIST_CAP}`);
     expect(titles.at(-1)).toBe("Session 1");
   });
 

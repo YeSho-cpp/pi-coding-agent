@@ -4,8 +4,8 @@ import { basename, normalize, resolve } from "node:path";
 
 /** Min ms between background welcome/catalog scans (CPU guard). */
 const WELCOME_SCAN_INTERVAL_MS = 30_000;
-/** Session files whose headers the welcome history reads per refresh: the most recently written ones. */
-const CATALOG_FILES_READ = 30;
+/** Session files whose headers the sidebar/welcome history reads per refresh: the most recently written ones. */
+const CATALOG_FILES_READ = 80;
 
 import type { RpcExtensionUiResponse, StreamingBehavior, ThinkingLevel } from "@frostime/pi-rpc";
 import * as vscode from "vscode";
@@ -186,6 +186,7 @@ export class SessionRegistry implements vscode.Disposable {
       const runtime = this.#runtimes.get(record.id);
       if (runtime) {
         const view = runtime.view;
+        const sessionFile = view.sessionFile ?? record.sessionFile;
         return {
           id: view.id,
           title: view.title,
@@ -198,6 +199,7 @@ export class SessionRegistry implements vscode.Disposable {
           thinkingLevel: view.thinkingLevel,
           historyStatus: view.historyStatus,
           requiresUserInput: view.pendingExtensionUi.length > 0,
+          ...(sessionFile ? { sessionFile } : {}),
           updatedAt: record.updatedAt,
         };
       }
@@ -212,13 +214,19 @@ export class SessionRegistry implements vscode.Disposable {
         isEphemeral: record.ephemeral === true,
         historyStatus: "deferred" as const,
         requiresUserInput: false,
+        ...(record.sessionFile ? { sessionFile: record.sessionFile } : {}),
         updatedAt: record.updatedAt,
       };
     });
+    const workspaceFolders = (vscode.workspace.workspaceFolders ?? []).map((item) => ({
+      name: item.name,
+      path: item.uri.fsPath,
+    }));
     const piError = activeView?.status === "failed" ? activeView.error : undefined;
     return {
       workspaceName: folder?.name ?? "No workspace",
       workspacePath: folder?.uri.fsPath ?? "",
+      workspaceFolders,
       sessions,
       catalogSessions: this.#catalogSessions,
       welcomeSkills: this.#welcomeSkills,
@@ -374,7 +382,7 @@ export class SessionRegistry implements vscode.Disposable {
 
       this.#catalogSessions = [...byPath.values()]
         .sort((a, b) => b.updatedAt - a.updatedAt)
-        .slice(0, 40);
+        .slice(0, 80);
       const nextKey = this.#catalogSessions
         .map((s) => `${s.path}|${s.title}|${s.updatedAt}`)
         .join("\n");
@@ -438,13 +446,27 @@ export class SessionRegistry implements vscode.Disposable {
     this.#emitChange();
   }
 
-  async createSession(ephemeral = false): Promise<string | undefined> {
+  async createSession(ephemeral = false, targetCwd?: string): Promise<string | undefined> {
     return this.#withSessionCreation(async () => {
-      if (!vscode.workspace.workspaceFolders?.length) {
+      const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
+      if (!folders.length) {
         throw new Error("Open a workspace folder before creating a Pi session.");
       }
       const planned = await this.#planNewSessionDirectories();
-      const directory = await pickSessionWorkingDirectory(planned);
+      let directory: SessionWorkingDirectory | undefined;
+      if (targetCwd) {
+        directory = planned.find((entry) => samePath(entry.directory.cwd, targetCwd))?.directory;
+        if (!directory && sessionCwdInWorkspace(targetCwd, folders) && await pathIsDirectory(targetCwd)) {
+          const workspaceFolderCwd = folders.find((folder) => sessionCwdInWorkspace(targetCwd, [folder])) ?? targetCwd;
+          directory = {
+            cwd: targetCwd,
+            workspaceFolderCwd,
+            directoryName: basename(targetCwd) || targetCwd,
+            isCurrent: true,
+          };
+        }
+      }
+      directory ??= await pickSessionWorkingDirectory(planned);
       if (!directory) return undefined;
       return this.#createSessionInDirectory(directory, ephemeral);
     });
@@ -514,6 +536,7 @@ export class SessionRegistry implements vscode.Disposable {
       updatedAt: entry.updatedAt,
     };
     this.#records.set(id, record);
+    this.#catalogSessions = this.#catalogSessions.filter((item) => !samePath(item.path, entry.path));
     if (workingDirectory) this.#rememberWorkingDirectory(workingDirectory);
     const runtime = this.#createRuntime(record);
     this.#runtimes.set(id, runtime);
@@ -563,6 +586,7 @@ export class SessionRegistry implements vscode.Disposable {
   async closeSession(sessionId: string): Promise<void> {
     this.#assertSessionOutsideFork(sessionId);
     const runtime = this.#ensureRuntime(sessionId);
+    const closedFile = this.#records.get(sessionId)?.sessionFile;
     if (!runtime) {
       this.#removeSession(sessionId);
       if (this.#activeSessionId === sessionId) {
@@ -570,9 +594,11 @@ export class SessionRegistry implements vscode.Disposable {
       }
       await this.#persist();
       this.#emitChange();
+      if (closedFile) void this.refreshCatalogSessions();
       return;
     }
     if (!await confirmClose(runtime)) return;
+    const closedSessionFile = runtime.view.sessionFile ?? closedFile;
     await runtime.dispose();
     this.#removeSession(sessionId);
     if (this.#activeSessionId === sessionId) {
@@ -580,6 +606,7 @@ export class SessionRegistry implements vscode.Disposable {
     }
     await this.#persist();
     this.#emitChange();
+    if (closedSessionFile && !runtime.isEphemeral) void this.refreshCatalogSessions();
   }
 
   async retrySession(sessionId?: string): Promise<void> {

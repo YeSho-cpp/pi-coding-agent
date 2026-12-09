@@ -18,11 +18,18 @@ export interface SessionSummaryView {
   thinkingLevel?: ThinkingLevel;
   historyStatus: SessionHistoryStatus;
   requiresUserInput: boolean;
+  /** On-disk JSONL session path when backed by a saved session file (used to deduplicate catalog entries). */
+  sessionFile?: string;
   /**
    * When the session was last used (opened, renamed, or a run settled) — not the time of its last
    * message. Epoch milliseconds; always present so the list can order and label rows.
    */
   updatedAt: number;
+}
+
+export interface WorkspaceFolderView {
+  name: string;
+  path: string;
 }
 
 
@@ -112,6 +119,8 @@ export interface CatalogSessionSummaryView {
 export interface WorkspaceViewModel {
   workspaceName: string;
   workspacePath: string;
+  /** All open workspace folders in VS Code order (multi-root windows carry more than one). */
+  workspaceFolders?: WorkspaceFolderView[];
   sessions: SessionSummaryView[];
   /** Historical sessions discovered under ~/.pi/agent for this workspace tree. */
   catalogSessions: CatalogSessionSummaryView[];

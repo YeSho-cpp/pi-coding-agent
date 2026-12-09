@@ -124,7 +124,7 @@ export class WebviewActionDispatcher {
         await vscode.commands.executeCommand("vscode.openFolder");
         return;
       case "createSession":
-        await this.#registry.createSession(message.ephemeral ?? false);
+        await this.#registry.createSession(message.ephemeral ?? false, message.cwd);
         return;
       case "createSessionWithArguments":
         await this.#registry.createSessionWithCustomArguments();

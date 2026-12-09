@@ -15,7 +15,7 @@ declare global {
 }
 
 const browserWindow = typeof window === "undefined" ? undefined : window;
-const api = browserWindow?.acquireVsCodeApi?.() ?? {
+const api: VsCodeApi<Record<string, unknown>> = browserWindow?.acquireVsCodeApi?.<Record<string, unknown>>() ?? {
   postMessage() {},
   getState() {
     return undefined;
@@ -32,4 +32,13 @@ export function onHostMessage(listener: (message: HostToWebviewMessage) => void)
   const handler = (event: MessageEvent<HostToWebviewMessage>) => listener(event.data);
   browserWindow.addEventListener("message", handler);
   return () => browserWindow.removeEventListener("message", handler);
+}
+
+export function readWebviewState(): Record<string, unknown> {
+  const current = api.getState();
+  return current && typeof current === "object" ? current : {};
+}
+
+export function patchWebviewState(patch: Record<string, unknown>): void {
+  api.setState({ ...readWebviewState(), ...patch });
 }

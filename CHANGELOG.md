@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.38] - 2026-12-03
+
+### Added
+
+- **Left project-grouped session sidebar with a top-left toggle.** Inspired by OpenChamber's
+  VS Code layout, live and on-disk sessions (up to 80 recent files across every open workspace
+  folder) now sit together in a searchable project tree on the left, with single-line rows,
+  selection highlighting, inline rename, per-project `+` creation (skipping the directory
+  QuickPick), and hover actions. Panels ≥ 640px dock the sidebar open by default with a
+  3px drag-resize handle (180–360px) and persist both width and collapsed state; narrower
+  panels keep it collapsed and open the same list as a slide-over drawer that closes after
+  picking a session. A top-left sidebar toggle button replaces the separate bar-hide button
+  and shows a badge when a background session is running or waiting for input.
+
+### Fixed
+
+- **`text` fences scroll again, and `md`/`tex` fences actually wrap.** A fence tagged `text`,
+  `txt` or `plaintext` was clipped on the right and could not be scrolled: it carried the wrap
+  class, whose `pre-wrap` on the scroll wrapper is overridden by `pre code { white-space: pre }`,
+  while `overflow-x: hidden` on that wrapper removed the scrollbar too, so the rest of every long
+  line was unreachable. Those languages now scroll like untagged fences, which keeps
+  column-aligned diagrams — the way models draw them — lined up. Fences tagged `md`, `markdown`,
+  `tex` or `latex` still wrap, and now do so on the `code` element itself, so a long line folds
+  instead of being clipped.
+
 ## [1.1.37] - 2026-11-24
 
 ### Fixed

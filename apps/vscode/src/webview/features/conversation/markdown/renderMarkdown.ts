@@ -294,8 +294,8 @@ function applyFileLinkPlugin(md: MarkdownIt): void {
   };
 }
 
-// Prose-like fenced blocks read better wrapped; everything else scrolls horizontally.
-const WRAP_LANGUAGES = new Set(["txt", "text", "plaintext", "md", "markdown", "tex", "latex"]);
+// Prose fences wrap; plain-text fences scroll, since models draw column-aligned diagrams in them.
+const WRAP_LANGUAGES = new Set(["md", "markdown", "tex", "latex"]);
 
 /**
  * Fence chrome: the outer `pre` clips, a `.code-head` carries the language label and the

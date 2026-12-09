@@ -53,6 +53,7 @@
       externalized={$presentationStore.sidebarSessionExternalized}
       draftAuthority={$presentationStore.composerDraftAuthority}
       catalogSessions={$presentationStore.catalogSessions ?? []}
+      workspaceFolders={$presentationStore.workspaceFolders ?? []}
     />
   {/if}
 

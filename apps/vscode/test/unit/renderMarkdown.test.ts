@@ -1,4 +1,7 @@
 /** @vitest-environment jsdom */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { parseFileReference } from "../../src/webview/features/conversation/markdown/fileReferences.js";
@@ -114,11 +117,16 @@ describe("renderMarkdownHtml", () => {
     ]);
   });
 
-  it("wraps prose-like fences and scrolls code fences", () => {
+  it("wraps prose fences and scrolls fences whose columns carry meaning", () => {
     const prose = renderMarkdownHtml("```markdown\nlong prose line\n```");
-    const plainText = renderMarkdownHtml("```text\nlong plain-text line\n```");
     expect(prose).toContain('<pre class="hljs wrap">');
-    expect(plainText).toContain('<pre class="hljs wrap">');
+
+    // Column-aligned diagrams lose their meaning when a long line is folded.
+    for (const language of ["text", "txt", "plaintext"]) {
+      const diagram = renderMarkdownHtml("```" + language + "\nvmm = a * b  ->  c\n```");
+      expect(diagram, language).toContain('<pre class="hljs">');
+      expect(diagram, language).not.toContain("hljs wrap");
+    }
 
     const code = renderMarkdownHtml("```ts\nconst x = 1;\n```");
     expect(code).toContain('<pre class="hljs">');
@@ -126,8 +134,20 @@ describe("renderMarkdownHtml", () => {
   });
 
   it("matches wrap languages case-insensitively but scrolls untagged fences", () => {
-    expect(renderMarkdownHtml("```TeX\nx\n```")).toContain('<pre class="hljs wrap">');
+    for (const language of ["TeX", "LATEX", "MD", "Markdown"]) {
+      expect(renderMarkdownHtml("```" + language + "\nx\n```"), language).toContain('<pre class="hljs wrap">');
+    }
     expect(renderMarkdownHtml("```\nplain text\n```")).not.toContain("hljs wrap");
+  });
+
+  it("makes a wrapping fence wrap its code, not only the scroller", () => {
+    // `pre code` sets white-space: pre, which beats the scroller's pre-wrap; without a rule on the
+    // code element the line is clipped by overflow-x: hidden and cannot be scrolled to.
+    const css = readFileSync(resolve("src/webview/styles/markdown.css"), "utf8");
+    const codeRule = /\.markdown-body pre\.wrap code\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(codeRule).toContain("white-space: pre-wrap");
+    expect(codeRule).toContain("overflow-wrap: anywhere");
+    expect(css).toMatch(/\.markdown-body pre\.wrap \.code-scroll\s*\{[^}]*overflow-x:\s*hidden/);
   });
 
   it("does not treat currency-like dollars as math", () => {

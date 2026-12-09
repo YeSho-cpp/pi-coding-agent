@@ -1,4 +1,9 @@
-import type { CatalogSessionSummaryView, SessionSummaryView, SessionViewModel } from "./sessionViewModel.js";
+import type {
+  CatalogSessionSummaryView,
+  SessionSummaryView,
+  SessionViewModel,
+  WorkspaceFolderView,
+} from "./sessionViewModel.js";
 
 export type WebviewSurface =
   | { kind: "sidebar" }
@@ -8,6 +13,8 @@ export interface WebviewPresentationView {
   surface: WebviewSurface;
   workspaceName: string;
   workspacePath: string;
+  /** All open workspace folders in VS Code order so the sidebar can group by project. */
+  workspaceFolders?: WorkspaceFolderView[];
   sessions: SessionSummaryView[];
   /** On-disk Pi sessions for the welcome/history list. */
   catalogSessions?: CatalogSessionSummaryView[];

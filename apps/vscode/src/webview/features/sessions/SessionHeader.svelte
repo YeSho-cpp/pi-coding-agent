@@ -10,7 +10,17 @@
   import StatusDot from "./StatusDot.svelte";
   import SessionList from "./SessionList.svelte";
 
-  let { sessions, active }: { sessions: SessionSummaryView[]; active: SessionViewModel } = $props();
+  let {
+    sessions,
+    active,
+    sidebarOpen = false,
+    ontogglesidebar,
+  }: {
+    sessions: SessionSummaryView[];
+    active: SessionViewModel;
+    sidebarOpen?: boolean;
+    ontogglesidebar?: () => void;
+  } = $props();
   let editing = $state(false);
   let titleDraft = $state("");
   let menuOpen = $state(false);
@@ -22,7 +32,7 @@
   let mcpExpanded = $state<Record<string, boolean>>({});
   let mcpFilters = $state<Record<string, string>>({});
   const collapsedByDefault = $derived($presentationStore.sessionBarCollapsedByDefault ?? true);
-  const hidden = $derived($sessionBarOverride ?? collapsedByDefault);
+  const hidden = $derived(ontogglesidebar ? false : ($sessionBarOverride ?? collapsedByDefault));
   let lastDefault: boolean | undefined;
   let titleInput = $state<HTMLInputElement | null>(null);
   let root = $state<HTMLElement | null>(null);
@@ -215,7 +225,31 @@
     {#if needsAttention}<span class="session-header-badge"></span>{:else if backgroundRuns > 0}<span class="session-header-count">{backgroundRuns}</span>{/if}
   </button>
 {:else}
-  <header class="session-header" bind:this={root}>
+  <header class="session-header" class:has-sidebar-toggle={Boolean(ontogglesidebar)} bind:this={root}>
+    {#if ontogglesidebar}
+      <button
+        type="button"
+        class="icon-button sidebar-toggle-btn"
+        class:active={sidebarOpen}
+        class:attention={!sidebarOpen && needsAttention}
+        aria-label={sidebarOpen ? "收起会话侧栏" : "展开会话侧栏"}
+        aria-pressed={sidebarOpen}
+        title={sidebarOpen ? "收起会话侧栏" : "展开会话侧栏"}
+        onclick={() => { closeMenus(); ontogglesidebar(); }}
+      >
+        <span
+          class="codicon"
+          class:codicon-layout-sidebar-left={sidebarOpen}
+          class:codicon-layout-sidebar-left-off={!sidebarOpen}
+          aria-hidden="true"
+        ></span>
+        {#if !sidebarOpen && needsAttention}
+          <span class="session-header-badge"></span>
+        {:else if !sidebarOpen && backgroundRuns > 0}
+          <span class="session-header-count">{backgroundRuns}</span>
+        {/if}
+      </button>
+    {/if}
     <div class="session-picker-wrap">
       {#if editing}
         <div class="session-heading">
@@ -246,7 +280,7 @@
           <span class="session-title">{active.title}</span>
           {#if active.isEphemeral}<span class="ephemeral-badge">临时</span>{/if}
           <span class="session-inline-status">
-            {#if active.workingDirectoryLabel}
+            {#if active.workingDirectoryLabel && !sidebarOpen}
               <span class="session-cwd-pill" title={active.cwd}>{active.workingDirectoryLabel}</span>
             {/if}
             <span>· {activeStatusLabel()}</span>
@@ -454,7 +488,9 @@
           </div>
         {/if}
       </div>
-      <IconButton icon="layout-sidebar-left" label="Hide session bar" onclick={() => { closeMenus(); sessionBarOverride.set(true); }} />
+      {#if !ontogglesidebar}
+        <IconButton icon="layout-sidebar-left" label="Hide session bar" onclick={() => { closeMenus(); sessionBarOverride.set(true); }} />
+      {/if}
     </div>
   </header>
 {/if}

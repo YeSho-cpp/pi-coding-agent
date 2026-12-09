@@ -202,6 +202,21 @@ process.on("SIGTERM", () => process.exit(0));
     expect(snapshot.activeSessionId).toBeNull();
     expect(snapshot.activeSession).toBeNull();
     expect(snapshot.sessions).toEqual([]);
+    expect(snapshot.workspaceFolders).toEqual([{ name: "test", path: testEnvironment.cwd }]);
+  });
+
+  it("creates a session directly in a requested workspace directory without prompting", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "frostui-registry-direct-cwd-"));
+    testEnvironment.cwd = dir;
+    testEnvironment.piExecutable = resolve("test/e2e/fake-pi.cjs");
+    testEnvironment.quickPickCwd = "";
+    const registry = new SessionRegistry(createContext() as never, { error: vi.fn(), info: vi.fn() } as never);
+    registries.push(registry);
+
+    const sessionId = await registry.createSession(false, dir);
+
+    expect(sessionId).toBeTruthy();
+    expect(registry.snapshot().activeSession?.cwd).toBe(dir);
   });
 
   it("blocks Fork while custom session creation is waiting for launch arguments", async () => {

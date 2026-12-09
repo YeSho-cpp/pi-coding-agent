@@ -32,6 +32,7 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
     case "snapshot":
       presentationStore.set({
         ...message.presentation,
+        workspaceFolders: message.presentation.workspaceFolders ?? [],
         catalogSessions: message.presentation.catalogSessions ?? [],
       });
       if (message.presentation.displayedSession && message.draft) {
@@ -56,6 +57,7 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
         } : null;
         return {
           ...incoming,
+          workspaceFolders: incoming.workspaceFolders ?? current.workspaceFolders ?? [],
           catalogSessions: incoming.catalogSessions ?? current.catalogSessions ?? [],
           displayedSession,
         };

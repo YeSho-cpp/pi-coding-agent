@@ -241,6 +241,7 @@ export class WebviewConnection implements vscode.Disposable {
       surface: this.surface,
       workspaceName: workspace.workspaceName,
       workspacePath: workspace.workspacePath,
+      workspaceFolders: workspace.workspaceFolders ?? [],
       sessions: workspace.sessions,
       catalogSessions: workspace.catalogSessions ?? [],
       welcomeSkills: workspace.welcomeSkills ?? [],
