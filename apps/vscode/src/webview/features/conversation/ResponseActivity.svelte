@@ -41,7 +41,7 @@
     saving = true;
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-      await saveMessageElementAsImage(rootEl, { fileName: `frost-ui-answer-${stamp}` });
+      await saveMessageElementAsImage(rootEl, { fileName: `pi-answer-${stamp}` });
     } catch (error) {
       console.error("[SaveAsImage] failed:", error);
     } finally {

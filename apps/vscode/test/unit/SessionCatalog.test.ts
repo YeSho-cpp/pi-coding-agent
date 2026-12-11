@@ -4,19 +4,24 @@ import { join, normalize, resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("vscode", () => ({
-  window: {
-    createQuickPick: vi.fn(),
-  },
-  ProgressLocation: { Window: 10 },
-  QuickPickItemKind: { Separator: -1 },
-  Uri: { file: (fsPath: string) => ({ fsPath }) },
-  commands: { executeCommand: vi.fn() },
+const vscodeWindowMock = vi.hoisted(() => ({
+  showOpenDialog: vi.fn(),
+  showWarningMessage: vi.fn(),
+  executeCommand: vi.fn(),
 }));
 
-import { QuickPickItemKind } from "vscode";
+vi.mock("vscode", () => ({
+  window: {
+    showOpenDialog: vscodeWindowMock.showOpenDialog,
+    showWarningMessage: vscodeWindowMock.showWarningMessage,
+  },
+  workspace: { workspaceFolders: [] },
+  Uri: { file: (fsPath: string) => ({ fsPath }) },
+  commands: { executeCommand: vscodeWindowMock.executeCommand },
+}));
+
 import { discoverPiSessions, prioritizeSessionRoots, readPiSessionMetadata, resolveSessionRoots, sessionCwdInWorkspace } from "../../src/extension/sessions/catalog/SessionCatalog.js";
-import { buildSessionQuickPickItems } from "../../src/extension/sessions/catalog/SessionCatalogPicker.js";
+import { browsePiSessionFile } from "../../src/extension/sessions/catalog/SessionCatalogPicker.js";
 import { sessionPathKey, type SessionFileScanResult } from "../../src/extension/sessions/catalog/SessionFileScanner.js";
 import type { SessionWorkingDirectory } from "../../src/extension/sessions/SessionWorkingDirectories.js";
 
@@ -245,52 +250,39 @@ describe("session discovery across worktrees", () => {
       [],
       (cwd) => Promise.resolve([join(cwd, ".pi", "sessions")]),
     );
-    const quickPickItems = buildSessionQuickPickItems(sessions, directories);
-    const separatorLabels = quickPickItems.filter((item) => item.kind === QuickPickItemKind.Separator).map((item) => item.label);
-    const sessionLabels = quickPickItems.filter((item) => item.entry).map((item) => item.label);
 
     expect(new Set(sessions.map((session) => session.title))).toEqual(new Set(["Main session", "Linked session"]));
-    expect(separatorLabels).toEqual([
-      "Worktree · feature · linked",
-      "Current workspace · main",
-    ]);
-    expect(sessionLabels).toEqual([
-      "$(git-branch) Linked session",
-      "$(comment-discussion) Main session",
-    ]);
-    expect(quickPickItems.find((item) => item.label === "$(comment-discussion) Main session")?.description)
-      .toContain("main · main");
-    expect(quickPickItems.find((item) => item.label === "$(git-branch) Linked session")?.description)
-      .toContain("feature · linked");
   });
 
-  it("orders linked worktree groups by latest session before the current workspace", () => {
-    const main = resolve("/repo");
-    const olderLinked = resolve("/worktrees/older");
-    const newerLinked = resolve("/worktrees/newer");
-    const directories: SessionWorkingDirectory[] = [
-      { cwd: main, workspaceFolderCwd: main, worktreeRoot: main, directoryName: "repo", branch: "main", isCurrent: true },
-      { cwd: olderLinked, workspaceFolderCwd: main, worktreeRoot: olderLinked, directoryName: "older", branch: "old-feature", isCurrent: false },
-      { cwd: newerLinked, workspaceFolderCwd: main, worktreeRoot: newerLinked, directoryName: "newer", branch: "new-feature", isCurrent: false },
-    ];
-    const sessions = [
-      { path: "/s/main.jsonl", cwd: main, title: "Main", updatedAt: 300 },
-      { path: "/s/old.jsonl", cwd: olderLinked, title: "Older linked", updatedAt: 100 },
-      { path: "/s/new.jsonl", cwd: newerLinked, title: "Newer linked", updatedAt: 200 },
-    ];
+  it("opens a selected JSONL session file when it belongs to an open workspace directory", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "frostui-browse-ok-"));
+    const sessionPath = join(dir, "picked.jsonl");
+    await writeFile(sessionPath, [
+      JSON.stringify({ type: "session", version: 3, id: "picked", cwd: dir }),
+      JSON.stringify({ type: "session_info", name: "Picked session" }),
+    ].join("\n"));
+    vscodeWindowMock.showOpenDialog.mockReset().mockResolvedValueOnce([{ fsPath: sessionPath }]);
 
-    const labels = buildSessionQuickPickItems(sessions, directories)
-      .filter((item) => item.kind === QuickPickItemKind.Separator || item.entry)
-      .map((item) => item.label);
+    const entry = await browsePiSessionFile([workingDirectory(dir)]);
 
-    expect(labels).toEqual([
-      "Worktree · new-feature · newer",
-      "$(git-branch) Newer linked",
-      "Worktree · old-feature · older",
-      "$(git-branch) Older linked",
-      "Current workspace · main",
-      "$(comment-discussion) Main",
-    ]);
+    expect(entry).toMatchObject({ path: sessionPath, cwd: dir, title: "Picked session" });
+  });
+
+  it("returns undefined when the file dialog is cancelled and offers Open folder for external sessions", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "frostui-browse-ext-"));
+    const externalCwd = await mkdtemp(join(tmpdir(), "frostui-browse-other-"));
+    const externalFile = join(externalCwd, "other.jsonl");
+    await writeFile(externalFile, `${JSON.stringify({ type: "session", version: 3, id: "other", cwd: externalCwd })}\n`);
+
+    vscodeWindowMock.showOpenDialog.mockReset().mockResolvedValueOnce(undefined);
+    expect(await browsePiSessionFile([workingDirectory(dir)])).toBeUndefined();
+
+    vscodeWindowMock.showOpenDialog.mockReset().mockResolvedValueOnce([{ fsPath: externalFile }]);
+    vscodeWindowMock.showWarningMessage.mockReset().mockResolvedValueOnce("Open folder");
+    vscodeWindowMock.executeCommand.mockReset().mockResolvedValueOnce(undefined);
+
+    expect(await browsePiSessionFile([workingDirectory(dir)])).toBeUndefined();
+    expect(vscodeWindowMock.executeCommand).toHaveBeenCalledWith("vscode.openFolder", { fsPath: externalCwd });
   });
 });
 

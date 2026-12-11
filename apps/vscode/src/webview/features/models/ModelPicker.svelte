@@ -3,6 +3,7 @@
   import type { RpcModel } from "@frostime/pi-rpc";
 
   import { postToHost } from "../../bridge/vscodeBridge";
+  import { presentationStore } from "../../state/sessionViewStore.svelte";
   import ProviderGroup from "./ProviderGroup.svelte";
   import ModelIcon from "./ModelIcon.svelte";
 
@@ -13,12 +14,14 @@
     model,
     models,
     scopedModelIds,
+    favoriteModelIds,
     disabled = false,
   }: {
     sessionId: string;
     model: RpcModel | null;
     models: RpcModel[];
     scopedModelIds: string[];
+    favoriteModelIds?: string[];
     disabled?: boolean;
   } = $props();
   let open = $state(false);
@@ -27,7 +30,10 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let scrollContainer = $state<HTMLDivElement | null>(null);
   let expandedProviders = $state<Set<string>>(new Set());
+  let favoritesOpen = $state(true);
 
+  const favoriteList = $derived(favoriteModelIds ?? $presentationStore.favoriteModelIds ?? []);
+  const favoriteSet = $derived(new Set(favoriteList));
   const scopedIds = $derived.by(() => new Set(scopedModelIds));
   const hasScopedModels = $derived(scopedIds.size > 0);
   const effectiveScope = $derived(scope === "scoped" && hasScopedModels ? "scoped" : "all");
@@ -37,15 +43,30 @@
       : models,
   );
 
-  const groups = $derived.by(() => {
+  const filteredModels = $derived.by(() => {
     const normalized = query.trim().toLowerCase();
-    const filtered = normalized
+    return normalized
       ? visibleModels.filter((item) => `${item.provider} ${item.name ?? ""} ${item.id}`.toLowerCase().includes(normalized))
       : visibleModels;
+  });
+
+  const favoriteModels = $derived.by(() => {
+    if (favoriteList.length === 0) return [];
+    const byKey = new Map(filteredModels.map((item) => [modelKey(item), item]));
+    return favoriteList
+      .map((key) => byKey.get(key))
+      .filter((item): item is RpcModel => item !== undefined);
+  });
+
+  const groups = $derived.by(() => {
     const map = new Map<string, RpcModel[]>();
-    for (const item of filtered) map.set(item.provider, [...(map.get(item.provider) ?? []), item]);
+    for (const item of filteredModels) map.set(item.provider, [...(map.get(item.provider) ?? []), item]);
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
   });
+
+  function toggleFavorite(key: string): void {
+    postToHost({ type: "toggleFavoriteModel", modelKey: key });
+  }
 
   const hasExpandedProvider = $derived(
     query.trim().length > 0 || groups.some(([provider]) => expandedProviders.has(provider)),
@@ -143,6 +164,19 @@
         <input bind:this={searchInput} bind:value={query} placeholder={effectiveScope === "scoped" ? "Search scoped models" : "Search all models"} aria-label={effectiveScope === "scoped" ? "Search scoped models" : "Search all models"} onkeydown={(event) => { if (event.key === "Escape") open = false; }} />
       </div>
       <div class="picker-scroll" bind:this={scrollContainer}>
+        {#if favoriteModels.length}
+          <ProviderGroup
+            provider="Favorites"
+            models={favoriteModels}
+            selected={model}
+            open={query.trim().length > 0 || favoritesOpen}
+            toggle={() => { favoritesOpen = !favoritesOpen; }}
+            onselect={selectModel}
+            favorites={favoriteSet}
+            ontogglefavorite={toggleFavorite}
+            isFavoritesGroup
+          />
+        {/if}
         {#if groups.length}
           {#each groups as [provider, providerModels] (provider)}
             <ProviderGroup
@@ -152,6 +186,8 @@
               open={query.trim().length > 0 || expandedProviders.has(provider)}
               toggle={() => toggleProvider(provider)}
               onselect={selectModel}
+              favorites={favoriteSet}
+              ontogglefavorite={toggleFavorite}
             />
           {/each}
         {:else}

@@ -5,7 +5,7 @@ import { rawMessageText } from "./copyMessageClient";
 import { createId } from "../../utils/createId";
 
 /** Render assistant/user text to PNG (OpenChamber-style answer snapshot) and save via Host. */
-export async function saveBlocksAsImage(blocks: readonly MessageBlockView[], label = "frost-ui-answer"): Promise<void> {
+export async function saveBlocksAsImage(blocks: readonly MessageBlockView[], label = "pi-answer"): Promise<void> {
   const text = rawMessageText(blocks).trim();
   if (!text) return;
 

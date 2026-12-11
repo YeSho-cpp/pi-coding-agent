@@ -129,13 +129,15 @@
         code.insertBefore(icon, code.firstChild);
       });
     }
-    // OpenChamber-style: every markdown table gets a wrap + copy (TSV/Markdown) affordance.
+    // OpenChamber-style: every markdown table gets a horizontal scroll container + copy action.
     for (const table of [...root.querySelectorAll("table")]) {
       if (table.closest(".frost-table-wrap")) continue;
       const wrap = document.createElement("div");
       wrap.className = "frost-table-wrap";
+      const scroller = document.createElement("div");
+      scroller.className = "frost-table-scroll";
       table.parentNode?.insertBefore(wrap, table);
-      wrap.appendChild(table);
+      scroller.appendChild(table);
       const bar = document.createElement("div");
       bar.className = "frost-table-bar";
       const copyBtn = document.createElement("button");
@@ -155,7 +157,7 @@
         }, 1200);
       });
       bar.append(copyBtn);
-      wrap.insertBefore(bar, table);
+      wrap.append(bar, scroller);
     }
     return () => {
       images.destroy();

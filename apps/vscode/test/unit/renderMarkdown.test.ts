@@ -171,6 +171,13 @@ describe("renderMarkdownHtml", () => {
     expect(css).toMatch(/\.markdown-body pre\.wrap \.code-scroll\s*\{[^}]*overflow-x:\s*hidden/);
   });
 
+  it("keeps table headers and inline code cells intact with horizontal scrolling", () => {
+    const css = readFileSync(resolve("src/webview/styles/markdown.css"), "utf8");
+    expect(css).toMatch(/\.frost-table-scroll\s*\{[^}]*overflow-x:\s*auto/);
+    expect(css).toMatch(/\.markdown-body \.frost-table-wrap th\s*\{[^}]*white-space:\s*nowrap/);
+    expect(css).toMatch(/\.markdown-body \.frost-table-wrap td code:not\(pre code\)\s*\{[^}]*white-space:\s*nowrap/);
+  });
+
   it("does not treat currency-like dollars as math", () => {
     const html = renderMarkdownHtml("price $20.00 today");
     expect(html).toContain("$20.00");

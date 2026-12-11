@@ -128,7 +128,7 @@ export default function questionTool(pi: ExtensionApi) {
         await rename(temporaryPath, finalPath);
         const value = await ctx.ui.input(
           encodeQuestionToolMarker(token, requestId),
-          "Answer in Frost UI",
+          "Answer in Pi Coding Agent",
           signal ? { signal } : undefined,
         );
         if (value === undefined) return cancelledResult(questions);

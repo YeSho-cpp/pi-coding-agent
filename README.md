@@ -224,7 +224,7 @@ code --install-extension "artifacts/Pi Coding Agent-<version>.vsix" --force
 | --- | --- |
 | `piAgent.focus` | Pi Coding Agent: Focus Chat |
 | `piAgent.newSession` | Pi Coding Agent: New Session |
-| `piAgent.resumeSession` | Pi Coding Agent: Resume Existing Session |
+| `piAgent.resumeSession` | Pi Coding Agent: Open Session File… |
 | `piAgent.stop` | Pi Coding Agent: Stop Active Session |
 | `piAgent.restartSession` | Pi Coding Agent: Restart Current Session |
 | `piAgent.restartAllSessions` | Pi Coding Agent: Restart All Sessions |

@@ -35,6 +35,7 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
         workspaceFolders: message.presentation.workspaceFolders ?? [],
         catalogSessions: message.presentation.catalogSessions ?? [],
         bots: message.presentation.bots ?? [],
+        favoriteModelIds: message.presentation.favoriteModelIds ?? [],
       });
       if (message.presentation.displayedSession && message.draft) {
         applyHostDraft(message.presentation.displayedSession.id, message.draft);
@@ -61,6 +62,7 @@ export function applyHostMessage(message: HostToWebviewMessage): void {
           workspaceFolders: incoming.workspaceFolders ?? current.workspaceFolders ?? [],
           catalogSessions: incoming.catalogSessions ?? current.catalogSessions ?? [],
           bots: incoming.bots ?? current.bots ?? [],
+          favoriteModelIds: incoming.favoriteModelIds ?? current.favoriteModelIds ?? [],
           displayedSession,
         };
       });

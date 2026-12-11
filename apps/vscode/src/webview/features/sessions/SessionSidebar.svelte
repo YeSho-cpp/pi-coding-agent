@@ -466,11 +466,11 @@
     <button
       type="button"
       class="sidebar-footer-btn"
-      title="从磁盘历史中搜索全部会话"
+      title="从磁盘选择 Pi JSONL 会话文件直接打开"
       onclick={() => { onresume(); onpick?.(); }}
     >
-      <span class="codicon codicon-history" aria-hidden="true"></span>
-      <span>更多历史会话…</span>
+      <span class="codicon codicon-folder-opened" aria-hidden="true"></span>
+      <span>打开会话文件…</span>
     </button>
   </div>
 </aside>

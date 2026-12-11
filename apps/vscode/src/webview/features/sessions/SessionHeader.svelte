@@ -9,7 +9,6 @@
   import { draftForHost } from "../composer/composerDraftSync";
   import IconButton from "../../primitives/IconButton.svelte";
   import StatusDot from "./StatusDot.svelte";
-  import SessionList from "./SessionList.svelte";
 
   let {
     sessions,
@@ -33,7 +32,6 @@
   let menuOpen = $state(false);
   let launcherOpen = $state(false);
   let launcherVariantsOpen = $state(false);
-  let sessionListOpen = $state(false);
   let extensionsMenuOpen = $state(false);
   let mcpOpen = $state(false);
   let mcpExpanded = $state<Record<string, boolean>>({});
@@ -71,7 +69,6 @@
     menuOpen = false;
     launcherOpen = false;
     launcherVariantsOpen = false;
-    sessionListOpen = false;
     extensionsMenuOpen = false;
   }
 
@@ -170,16 +167,6 @@
     launcherVariantsOpen = !launcherVariantsOpen;
   }
 
-  function resumeSession(): void {
-    closeMenus();
-    postToHost({ type: "resumeSession" });
-  }
-
-  function selectSession(sessionId: string): void {
-    closeMenus();
-    if (sessionId !== active.id) postToHost({ type: "activateSession", sessionId });
-  }
-
   function closeSession(sessionId: string): void {
     closeMenus();
     postToHost({ type: "closeSession", sessionId });
@@ -274,15 +261,7 @@
           />
         </div>
       {:else}
-        <button
-          class="session-heading"
-          class:active={sessionListOpen}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={sessionListOpen}
-          title={active.cwd}
-          onclick={() => { sessionListOpen = !sessionListOpen; menuOpen = false; launcherOpen = false; }}
-        >
+        <div class="session-heading" title={active.cwd}>
           {#if activeBot}
             <span class="bot-avatar sm" style={`background:${activeBot.color}`} aria-hidden="true">
               {Array.from(activeBot.name.trim())[0]?.toUpperCase() || "B"}
@@ -301,19 +280,7 @@
             {/if}
             <span>· {activeStatusLabel()}</span>
           </span>
-          <span class="codicon codicon-chevron-down session-heading-chevron" aria-hidden="true"></span>
-        </button>
-      {/if}
-      {#if sessionListOpen}
-        <SessionList
-          {sessions}
-          activeId={active.id}
-          onselect={selectSession}
-          onclose={closeSession}
-          onexternalize={openSessionPanel}
-          oncreate={createSession}
-          onresume={resumeSession}
-        />
+        </div>
       {/if}
     </div>
 
@@ -333,7 +300,7 @@
         />
       {/if}
       <div class="session-menu-wrap">
-        <IconButton icon="add" label="New or resume session" active={launcherOpen} onclick={() => { launcherOpen = !launcherOpen; menuOpen = false; sessionListOpen = false; }} />
+        <IconButton icon="add" label="New session" active={launcherOpen} onclick={() => { launcherOpen = !launcherOpen; menuOpen = false; }} />
         {#if launcherOpen}
           <div class="session-menu session-launcher-menu">
             <div class="launcher-create-row">
@@ -362,9 +329,6 @@
                 </button>
               </div>
             {/if}
-            <button type="button" onclick={resumeSession}>
-              <span class="codicon codicon-history"></span><span><strong>Resume session</strong><small>Open an existing Pi conversation</small></span>
-            </button>
           </div>
         {/if}
       </div>

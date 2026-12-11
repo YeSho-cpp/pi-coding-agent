@@ -21,6 +21,8 @@ export interface WebviewPresentationView {
   catalogSessions?: CatalogSessionSummaryView[];
   /** Persistent role-based Bots. */
   bots?: BotProfileView[];
+  /** User-starred model keys (`provider/id`), persisted globally. */
+  favoriteModelIds?: string[];
   /** Welcome top bar lists (host-scanned). */
   welcomeSkills?: string[];
   welcomeExtensions?: string[];

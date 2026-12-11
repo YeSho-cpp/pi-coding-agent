@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SessionSummaryView } from "../../src/shared/model/sessionViewModel.js";
-import {
-  formatSessionAge,
-  idsByRecency,
-  sessionAgeLabel,
-} from "../../src/webview/features/sessions/sessionAge.js";
+import { formatSessionAge, sessionLastUsedAt } from "../../src/webview/features/sessions/sessionAge.js";
 
 type AgeSource = Pick<SessionSummaryView, "status" | "requiresUserInput" | "updatedAt">;
 
@@ -51,32 +47,11 @@ describe("formatSessionAge", () => {
   });
 });
 
-describe("sessionAgeLabel", () => {
+describe("sessionLastUsedAt", () => {
   it("treats a running or attention-needing session as used right now", () => {
     const old = now - 5 * DAY;
-    expect(sessionAgeLabel(session(old, { status: "running" }), now)).toBe("now");
-    expect(sessionAgeLabel(session(old, { requiresUserInput: true }), now)).toBe("now");
-    expect(sessionAgeLabel(session(old), now)).toBe("5d");
-  });
-});
-
-describe("idsByRecency", () => {
-  it("orders newest first and keeps the incoming order for ties", () => {
-    const sessions = [
-      { id: "old", status: "ready" as const, requiresUserInput: false, updatedAt: now - 3 * DAY },
-      { id: "tie-b", status: "ready" as const, requiresUserInput: false, updatedAt: now - HOUR },
-      { id: "tie-a", status: "ready" as const, requiresUserInput: false, updatedAt: now - HOUR },
-      { id: "new", status: "ready" as const, requiresUserInput: false, updatedAt: now - MINUTE },
-    ];
-    expect(idsByRecency(sessions, now)).toEqual(["new", "tie-b", "tie-a", "old"]);
-  });
-
-  it("sorts a running session to the front without mutating the input", () => {
-    const sessions = [
-      { id: "idle", status: "ready" as const, requiresUserInput: false, updatedAt: now - MINUTE },
-      { id: "busy", status: "running" as const, requiresUserInput: false, updatedAt: now - 7 * DAY },
-    ];
-    expect(idsByRecency(sessions, now)).toEqual(["busy", "idle"]);
-    expect(sessions.map((entry) => entry.id)).toEqual(["idle", "busy"]);
+    expect(sessionLastUsedAt(session(old, { status: "running" }), now)).toBe(now);
+    expect(sessionLastUsedAt(session(old, { requiresUserInput: true }), now)).toBe(now);
+    expect(sessionLastUsedAt(session(old), now)).toBe(old);
   });
 });

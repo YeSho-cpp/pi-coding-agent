@@ -394,6 +394,9 @@ export class WebviewActionDispatcher {
       case "refreshModels":
         await this.#registry.refreshModels(message.sessionId);
         return;
+      case "toggleFavoriteModel":
+        await this.#registry.toggleFavoriteModel(message.modelKey);
+        return;
       case "loadHistory":
         await this.#registry.loadHistory(message.sessionId);
         return;

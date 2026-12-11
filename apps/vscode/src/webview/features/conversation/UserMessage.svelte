@@ -27,7 +27,7 @@
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
       await saveMessageElementAsImage(rootEl.querySelector<HTMLElement>(".user-bubble") || rootEl, {
-        fileName: `frost-ui-user-${stamp}`,
+        fileName: `pi-user-${stamp}`,
       });
     } finally {
       saving = false;

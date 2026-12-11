@@ -131,6 +131,8 @@ export interface WorkspaceViewModel {
   catalogSessions: CatalogSessionSummaryView[];
   /** Persistent role-based Bots stored under ~/.pi/agent/bots. */
   bots?: BotProfileView[];
+  /** User-starred model keys (`provider/id`), persisted across workspaces. */
+  favoriteModelIds?: string[];
   /** Welcome chrome: discovered Pi skills / extensions (names). */
   welcomeSkills: string[];
   welcomeExtensions: string[];

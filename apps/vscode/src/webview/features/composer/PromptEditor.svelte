@@ -16,7 +16,7 @@
   import { indentPromptWithTab, insertPromptNewline, outdentPromptWithShiftTab } from "./promptEditing";
   import { promptHistoryLength, recallPromptHistory } from "./promptHistoryStore";
   import { promptSyntax } from "./promptSyntax";
-  import { commandCompletion } from "./commandCompletion";
+  import { commandBadgeLabel, commandCompletion, type CommandBadgeKind } from "./commandCompletion";
   import { workspaceFileCompletion } from "./workspaceFileCompletion";
 
   let {
@@ -214,12 +214,29 @@
 <div class="prompt-editor" bind:this={host}></div>
 
 <script lang="ts" module>
+  const COMMAND_BADGE_KINDS = new Set<CommandBadgeKind>(["skill", "prompt", "extension", "builtin"]);
+
   function completionExtension(commands: RpcCommandDescriptor[], sessionId: string) {
     return autocompletion({
       activateOnTyping: true,
       activateOnTypingDelay: 40,
       maxRenderedOptions: 100,
+      icons: false,
       optionClass: (completion) => completion.type === "frostui-status" ? "frostui-completion-status" : "",
+      addToOptions: [
+        {
+          position: 90,
+          render(completion) {
+            if (!completion.type?.startsWith("cmd-")) return null;
+            const kind = completion.type.slice(4) as CommandBadgeKind;
+            if (!COMMAND_BADGE_KINDS.has(kind)) return null;
+            const badge = document.createElement("span");
+            badge.className = `cm-completion-badge cm-completion-badge-${kind}`;
+            badge.textContent = commandBadgeLabel(kind);
+            return badge;
+          },
+        },
+      ],
       override: [commandCompletion(commands), workspaceFileCompletion(sessionId)],
     });
   }

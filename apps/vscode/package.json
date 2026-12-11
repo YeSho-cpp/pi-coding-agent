@@ -2,7 +2,7 @@
   "name": "pi-coding-agent-vscode",
   "displayName": "Pi Coding Agent UI",
   "description": "Visual VS Code UI for Pi Coding Agent. Uses your existing Pi CLI config, models, and sessions. Fork of FrostPi / Frost UI (AGPL-3.0).",
-  "version": "1.1.40",
+  "version": "1.1.41",
   "publisher": "yesho",
   "license": "AGPL-3.0-only",
   "private": false,
@@ -112,8 +112,8 @@
       },
       {
         "command": "piAgent.resumeSession",
-        "title": "Pi Coding Agent: Resume Existing Session",
-        "icon": "$(history)"
+        "title": "Pi Coding Agent: Open Session File…",
+        "icon": "$(folder-opened)"
       },
       {
         "command": "piAgent.sendSelection",

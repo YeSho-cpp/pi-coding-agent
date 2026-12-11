@@ -126,7 +126,7 @@ function captureTextAsPng(element: HTMLElement, backgroundColor: string): string
 export async function saveElementAsImage(options: SaveAsImageOptions): Promise<void> {
   const { element, fileName } = options;
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const name = (fileName || `frost-ui-${timestamp}`).replace(/[^\w.-]+/g, "_").slice(0, 120);
+  const name = (fileName || `pi-message-${timestamp}`).replace(/[^\w.-]+/g, "_").slice(0, 120);
   const dataUrl = await captureElementAsPng(options);
   if (!dataUrl) throw new Error("Failed to capture message as image");
   postToHost({

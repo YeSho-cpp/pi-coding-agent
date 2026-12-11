@@ -38,6 +38,7 @@
     stripContextMentions,
   } from "./contextMention";
   import PromptEditor from "./PromptEditor.svelte";
+  import { commandBadgeLabel, parseActiveSlashCommand, stripLeadingSlashCommand } from "./commandCompletion";
   import { pushPromptHistory, resetPromptHistoryNav } from "./promptHistoryStore";
   import StreamingSendButton from "./StreamingSendButton.svelte";
 
@@ -70,7 +71,8 @@
     Boolean($editorContextHint.available && $editorContextHint.path) && !$editorChipDismissed,
   );
   const editorChipActive = $derived(editorChipLive && $editorChipAttached);
-  const hasAnyChip = $derived(editorChipLive || contextChips.length > 0);
+  const activeSlashCommand = $derived(parseActiveSlashCommand(draft.text, commands));
+  const hasAnyChip = $derived(editorChipLive || contextChips.length > 0 || activeSlashCommand !== null);
   const canSend = $derived(
     (
       draft.text.trim().length > 0
@@ -311,14 +313,36 @@
     >
       <span class={`codicon codicon-screen-${expanded ? "normal" : "full"}`}></span>
     </button>
-    <!-- Editor context chip + attached chips; Clear empties the whole row -->
+    <!-- Active skill/command chip + editor context chip + attached chips -->
     <div class="composer-chip-row" class:empty={!hasAnyChip}>
+      {#if activeSlashCommand}
+        <span
+          class={`active-command-chip active-command-chip-${activeSlashCommand.kind}`}
+          title={activeSlashCommand.description ? `/${activeSlashCommand.name} — ${activeSlashCommand.description}` : `/${activeSlashCommand.name}`}
+        >
+          <span
+            class={`codicon ${activeSlashCommand.kind === "skill" ? "codicon-sparkle" : activeSlashCommand.kind === "prompt" ? "codicon-book" : "codicon-terminal"}`}
+            aria-hidden="true"
+          ></span>
+          <span class="active-command-chip-tag">{commandBadgeLabel(activeSlashCommand.kind)}</span>
+          <span class="active-command-chip-name">{activeSlashCommand.displayName}</span>
+          <button
+            type="button"
+            class="active-command-chip-remove"
+            aria-label={`移除 /${activeSlashCommand.name}`}
+            title={`移除 /${activeSlashCommand.name}`}
+            onclick={() => { setText(stripLeadingSlashCommand(draft.text)); editor?.focus(); }}
+          >
+            <span class="codicon codicon-close" aria-hidden="true"></span>
+          </button>
+        </span>
+      {/if}
       <EditorContextChip />
       <ContextChipStrip
         items={contextChips}
         onremove={(id) => removeContextMention(session.id, id)}
       />
-      {#if hasAnyChip}
+      {#if editorChipLive || contextChips.length > 0}
         <button
           type="button"
           class="composer-chip-clear"

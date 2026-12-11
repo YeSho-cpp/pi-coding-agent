@@ -4,6 +4,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.41] - 2026-12-11
+
+### Added
+
+- **Model Picker Favorites.** Star any model in the Model Picker (persisted globally in VS
+  Code `globalState` across workspaces) to pin a **★ Favorites** group at the very top of the
+  picker; starring or unstarring keeps the picker open for quick batch curation.
+- **Active skill/command chip & upgraded `/` autocomplete.** The `/` completion list now uses
+  an OpenChamber-style three-column layout (name, description, and colored `SKILL`/`PROMPT`/`EXT`/`CMD`
+  badge). Selecting a skill or command shows a removable chip in the composer's top chip bar
+  alongside stronger inline highlighting.
+
+### Changed
+
+- **Cleaner pasted-image strip with lightbox preview.** Pasted images now render as crisp
+  64×64 rounded thumbnails without the dark filename overlay; hovering reveals a circular
+  remove button and clicking opens a full-size lightbox preview.
+- **15% wider reading & composer column.** Raised `--content-max-width` from `820px` to
+  `940px` to match GitHub Copilot's reading density on wide VS Code panels.
+- **Direct "Open Session File…" file picker.** Kept the native `.jsonl` file browser as
+  `browsePiSessionFile`: clicking **打开会话文件…** at the bottom of the left sidebar (or
+  running `Pi Coding Agent: Open Session File…` / `/resume`) now opens VS Code's file dialog
+  directly instead of scanning into a QuickPick list first.
+
+### Fixed
+
+- **Markdown tables no longer split short identifiers mid-word.** Inherited `overflow-wrap: anywhere`
+  from `.markdown-body` and inline `code` shrank column min-content widths to one character,
+  crushing short columns (`true` → `tru / e`, `kCopyWarps` → `kCopyW / arps`). Table headers and
+  in-cell inline `code` now keep `white-space: nowrap`, cells use word-boundary wrapping, and
+  tables scroll horizontally inside `.frost-table-scroll` beneath the sticky `Copy table` bar.
+- **Removed legacy `frost-ui-` filename prefixes from saved message images.** Saved answer/user
+  screenshots now default to `pi-answer-*` / `pi-user-*` / `pi-message-*`.
+
+### Removed
+
+- **Legacy session-list dropdown popover and Resume QuickPick list.** Now that the left
+  project-grouped sidebar handles session browsing, search, and switching, the redundant header
+  dropdown (`SessionList.svelte`), its CSS rules, and the full-catalog Resume QuickPick list in
+  `SessionCatalogPicker.ts` have been removed. The header title is now a clean non-dropdown
+  heading, and the `+` menu drops its redundant Resume entry.
+
 ## [1.1.40] - 2026-12-09
 
 ### Fixed

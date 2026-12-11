@@ -372,9 +372,16 @@ body.vscode-light {
   overflow: hidden;
   background: var(--md-code-bg);
 }
+.frost-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
 .frost-table-bar {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
   padding: 4px 6px;
   border-bottom: 1px solid var(--frost-stroke-soft);
   background: color-mix(in srgb, var(--md-code-bg) 92%, var(--md-code-fg));
@@ -413,13 +420,22 @@ body.vscode-light {
   border-right: 0;
   border-top: 0;
   text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .markdown-body .frost-table-wrap th {
   color: var(--md-heading);
   font-weight: 600;
   background: var(--md-table-header);
+  white-space: nowrap;
 }
 .markdown-body .frost-table-wrap td { color: var(--md-body); }
+/* Keep inline identifiers/values inside cells intact instead of splitting mid-word under anywhere. */
+.markdown-body .frost-table-wrap td code:not(pre code) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .markdown-body .frost-table-wrap tr:last-child td { border-bottom: 0; }
 
 .markdown-body table {

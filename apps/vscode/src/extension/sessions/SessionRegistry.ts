@@ -6,6 +6,7 @@ import { basename, normalize, resolve } from "node:path";
 const WELCOME_SCAN_INTERVAL_MS = 30_000;
 /** Session files whose headers the sidebar/welcome history reads per refresh: the most recently written ones. */
 const CATALOG_FILES_READ = 80;
+const FAVORITE_MODELS_STORAGE_KEY = "piAgent.favoriteModels.v1";
 
 import type { RpcExtensionUiResponse, StreamingBehavior, ThinkingLevel } from "@frostime/pi-rpc";
 import * as vscode from "vscode";
@@ -31,7 +32,7 @@ import type { DiagnosticLogger } from "../diagnostics/DiagnosticLogger.js";
 import { ProxySecretStore } from "../network/ProxySecretStore.js";
 import { showWindowsToast } from "../notifications/showWindowsToast.js";
 import { readPiSessionMetadata, sessionCwdInWorkspace, workspacePiSessionRoots, type PiSessionCatalogEntry } from "./catalog/SessionCatalog.js";
-import { pickPiSession } from "./catalog/SessionCatalogPicker.js";
+import { browsePiSessionFile } from "./catalog/SessionCatalogPicker.js";
 import { newestSessionFiles } from "./catalog/newestFiles.js";
 import { IdleSessionReaper, isIdleSession, type ReapCandidate } from "./IdleSessionReaper.js";
 import { parseLaunchArguments } from "./parseLaunchArguments.js";
@@ -97,8 +98,10 @@ export class SessionRegistry implements vscode.Disposable {
   readonly #questionToolArtifactPath: string | undefined;
   readonly #botMemoryArtifactPath: string | undefined;
   readonly #botStore = new BotStore();
+  readonly #globalState: vscode.Memento | undefined;
   #bots: StoredBotRecord[] = [];
   #botMemoryCounts = new Map<string, number>();
+  #favoriteModelIds: string[] = [];
 
   #activeSessionId: string | null = null;
   #forkOperation: ForkOperation | null = null;
@@ -119,6 +122,11 @@ export class SessionRegistry implements vscode.Disposable {
     discoverWorkingDirectories: DiscoverSessionWorkingDirectories = discoverSessionWorkingDirectories,
   ) {
     this.#persistence = new SessionPersistence(context.workspaceState);
+    this.#globalState = context.globalState;
+    const rawFavorites = this.#globalState?.get<unknown>(FAVORITE_MODELS_STORAGE_KEY);
+    if (Array.isArray(rawFavorites)) {
+      this.#favoriteModelIds = [...new Set(rawFavorites.filter((item): item is string => typeof item === "string" && item.trim().length > 0))];
+    }
     this.#logger = logger;
     this.#discoverWorkingDirectories = discoverWorkingDirectories;
     this.#sessionTreeArtifactPath = typeof context.asAbsolutePath === "function"
@@ -261,6 +269,7 @@ export class SessionRegistry implements vscode.Disposable {
       sessions,
       catalogSessions,
       bots,
+      favoriteModelIds: [...this.#favoriteModelIds],
       welcomeSkills: this.#welcomeSkills,
       welcomeExtensions: this.#welcomeExtensions,
       activeSessionId: this.#activeSessionId,
@@ -743,10 +752,9 @@ export class SessionRegistry implements vscode.Disposable {
   async resumeSession(): Promise<string | undefined> {
     this.#assertNoForkOperation();
     const cwd = activeWorkspaceFolder()?.uri.fsPath;
-    if (!cwd) throw new Error("Open a workspace folder before resuming a Pi session.");
-    const configuration = readConfiguration(workspaceUriForPath(cwd));
+    if (!cwd) throw new Error("Open a workspace folder before opening a Pi session file.");
     const directories = await this.#discoverWorkspaceDirectories();
-    const entry = await pickPiSession(directories, configuration.piArguments);
+    const entry = await browsePiSessionFile(directories);
     if (!entry) return undefined;
     const directory = findSessionWorkingDirectory(directories, entry.cwd);
     return this.#openSession(entry, true, directory);
@@ -1062,6 +1070,17 @@ export class SessionRegistry implements vscode.Disposable {
     const runtime = this.#requireRuntime(sessionId);
     await this.#ensureRunning(runtime);
     await runtime.refreshModels();
+  }
+
+  async toggleFavoriteModel(modelKey: string): Promise<string[]> {
+    const key = modelKey.trim();
+    if (!key) return [...this.#favoriteModelIds];
+    const index = this.#favoriteModelIds.indexOf(key);
+    if (index >= 0) this.#favoriteModelIds.splice(index, 1);
+    else this.#favoriteModelIds.push(key);
+    await this.#globalState?.update(FAVORITE_MODELS_STORAGE_KEY, [...this.#favoriteModelIds]);
+    this.#emitChange();
+    return [...this.#favoriteModelIds];
   }
 
   async refreshCommands(sessionId: string): Promise<void> {

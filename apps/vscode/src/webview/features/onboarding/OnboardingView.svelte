@@ -475,7 +475,7 @@
         </button>
         {#if hasItems}
           <button class="tint-neutral" type="button" onclick={resumeSession}>
-            <span class="codicon codicon-history"></span> 恢复会话
+            <span class="codicon codicon-folder-opened"></span> 打开会话文件…
           </button>
         {/if}
       </div>
